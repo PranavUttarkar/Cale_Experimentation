@@ -11,11 +11,15 @@ import transformers
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 
-def worlds(n, seed, calibration=False):
+def worlds(n, seed, calibration=False, matched_ids=False):
     rng = random.Random(seed)
     for i in range(n):
         a, b = rng.sample(range(10), 2)
-        left, right = rng.sample(range(100, 999), 2)
+        if matched_ids:
+            left, right, absent = rng.sample(range(1000, 9999), 3)
+        else:
+            left, right = rng.sample(range(100, 999), 2)
+            absent = 1000 + i
         first = rng.randrange(2)
         for change in range(2):
             target = first ^ change
@@ -28,7 +32,7 @@ def worlds(n, seed, calibration=False):
             query = " What is the assigned locker's code? If missing, answer X."
             for family in ("edit", "stable", "missing"):
                 selected = target if family == "edit" else first
-                assigned = 1000 + i if family == "missing" else (left, right)[selected]
+                assigned = absent if family == "missing" else (left, right)[selected]
                 noise = i + 2000 + (change if family != "edit" else 0)
                 prompt = f"Assignment: locker {assigned}. Ticket {noise}. {table}" + query
                 answer = "X" if family == "missing" else str((a, b)[selected])
@@ -91,26 +95,29 @@ def summarize(rows, predictions):
 
 
 @torch.inference_mode()
-def run(model_id, n, seed, smoke, output, cuts, baseline_only, format_check):
+def run(model_id, n, seed, smoke, output, cuts, baseline_only, format_check, matched_ids=False,
+        replay=None):
     device = "cuda" if torch.cuda.is_available() else "cpu"
     if device == "cpu":
         torch.set_num_threads(4)
     dtype = torch.float32 if device == "cpu" else torch.float16
-    tok = AutoTokenizer.from_pretrained(model_id, padding_side="left")
-    model = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype=dtype).to(device).eval()
+    revision = replay.get("revision") if replay else None
+    tok = AutoTokenizer.from_pretrained(model_id, revision=revision, padding_side="left")
+    model = AutoModelForCausalLM.from_pretrained(model_id, revision=revision,
+                                               torch_dtype=dtype).to(device).eval()
     layers = model.model.layers
     width = model.config.intermediate_size
     assert model.config.model_type == "qwen2" and width % 64 == 0
     cal = calibration_rows(seed)
-    eval_seed = 91278 if format_check else 91277
-    dev = list(worlds(n, eval_seed))
+    eval_seed = 91279 if matched_ids else (91278 if format_check else 91277)
+    dev = list(worlds(n, eval_seed, matched_ids=matched_ids))
     report = dict(model=Path(model_id).name, model_id=model_id,
                   revision=getattr(model.config, "_commit_hash", None),
                   torch=torch.__version__, transformers=transformers.__version__, seed=seed,
                   device=torch.cuda.get_device_name() if device == "cuda" else device,
                   smoke=smoke, baseline_only=baseline_only, width=width, n=n,
                   parent_parameters=model.num_parameters(), arms={}, interventions=[], dev=dev,
-                  calibration=cal, eval_seed=eval_seed)
+                  calibration=cal, eval_seed=eval_seed, matched_ids=matched_ids)
 
     def save():
         temp = output.with_suffix(".tmp")
@@ -153,9 +160,9 @@ def run(model_id, n, seed, smoke, output, cuts, baseline_only, format_check):
             guesses.extend(logits(batch).argmax(1).tolist())
         return [tok.decode([x]).strip() for x in guesses]
 
-    style = "legacy"
-    if format_check:
-        format_rows = list(worlds(8 if smoke else 24, 71301))
+    style = replay["prompt_style"] if replay else "legacy"
+    if format_check and not replay:
+        format_rows = list(worlds(8 if smoke else 24, 71301, matched_ids=matched_ids))
         results = {}
         for candidate in ("legacy", "plain", "prefill", "examples"):
             results[candidate] = summarize(format_rows, predict(format_rows, candidate))
@@ -187,6 +194,32 @@ def run(model_id, n, seed, smoke, output, cuts, baseline_only, format_check):
     save()
     if not (competent or smoke or baseline_only):
         return False
+
+    if replay:
+        if replay["width"] != width or replay["parent_parameters"] != model.num_parameters():
+            raise ValueError("Replay model does not match the calibration checkpoint")
+        report["rankings"] = replay["rankings"]
+        report["replay_revision"] = revision
+        report["tile_size"] = replay["tile_size"]
+        for name, arm in replay["arms"].items():
+            if name == "parent":
+                continue
+            method = name.rsplit("-", 1)[0]
+            removed = arm["removed_per_layer"]
+            ordering = replay["rankings"][method]
+            if len(ordering) != len(layers) or arm["affected_layers"] != len(layers):
+                raise ValueError("Replay requires a completed cut on every layer")
+            if any(len(order) < removed or len(set(order)) != len(order) or
+                   min(order) < 0 or max(order) >= width for order in ordering.values()):
+                raise ValueError("Invalid replay channel order")
+            drops = [(i, torch.tensor(ordering[str(i)][:removed], device=device))
+                     for i in range(len(layers))]
+            with masked(layers, drops):
+                evaluate(name)
+            report["arms"][name].update({k: arm[k] for k in
+                                          ("removed_per_layer", "equivalent_parameters", "affected_layers")})
+            save()
+        return True
 
     batch = encode(cal, style)
     energy = []
@@ -280,14 +313,25 @@ if __name__ == "__main__":
     parser.add_argument("--cuts", nargs="+", type=float, default=[.10, .25, .40, .55, .70, .85])
     parser.add_argument("--baseline-only", action="store_true")
     parser.add_argument("--format-check", action="store_true")
+    parser.add_argument("--matched-ids", action="store_true",
+                        help="Use the same ID distribution for present and absent records")
+    parser.add_argument("--replay", type=Path, help="Score the frozen masks of a completed sweep")
     args = parser.parse_args()
     if args.worlds < 1 or any(not 0 < cut < 1 for cut in args.cuts):
         parser.error("Use positive world counts and cut fractions between zero and one")
-    for model_id in args.models:
+    replay = json.loads(args.replay.read_text(encoding="utf8")) if args.replay else None
+    if replay and (args.smoke or args.baseline_only or not args.matched_ids or not args.format_check):
+        parser.error("Replay requires --matched-ids and --format-check with full evaluation")
+    if replay and (not replay.get("competent") or "rankings" not in replay or len(replay["arms"]) < 2):
+        parser.error("Replay requires a competent source run with evaluated masks")
+    models = [replay["model_id"]] if replay else args.models
+    for model_id in models:
         suffix = "-format" if args.format_check else ""
+        if args.matched_ids:
+            suffix += "-matched"
         path = Path(f"study-{Path(model_id).name}-{args.seed}{suffix}.json")
         if path.exists():
             raise FileExistsError(path)
         if run(model_id, 2 if args.smoke else args.worlds, args.seed, args.smoke, path,
-               args.cuts, args.baseline_only, args.format_check):
+               args.cuts, args.baseline_only, args.format_check, args.matched_ids, replay):
             break
