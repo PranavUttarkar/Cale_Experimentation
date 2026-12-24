@@ -18,8 +18,8 @@ Windows are estimates of active work after dependencies clear. The evidence gate
 | S1 | Days 1–2 | DONE | Verified 120 development IDs × 2 methods. Ordered content SHA256 `2bd3e18d445d37b068df8e6f2a735be1197ccc051b5d89acfe55e35ca1711e09`. |
 | P1 | Days 2–3 | PASS 3B | Version 2 Qwen2.5-3B scored 93/100 edit pairs, 193/200 stable and 194/200 missing answers using worked examples. |
 | S2 | Days 2–4 | READY | Compare sequential acquisition and linked binary addresses against linked, BM25 and direct asymmetric fusion at fixed reads and final tokens. |
-| P2 | Days 3–5 | DONE | Version 2 completed 36 layers and six cuts. Energy strongly outperformed the causal selectors. Matched-ID replay remains pending. |
-| J1 | Days 5–7 | WAIT S2,P2 | Cross frozen readers and retrievers. Select one candidate and primary endpoint on development. |
+| P2 | Days 3–5 | REPLAY RUNNING | Matched-ID parent and first energy cut completed. Remaining saved cuts are being evaluated. |
+| J1 | Days 5–7 | PILOT DONE | Compared physically sliced energy-1152 against parent on 120 previously inspected SGF development questions, using identical linked and graph excerpts. |
 | J2 | Week 2 | WAIT J1 | Replicate on 7–8B and independently test SQL. Freeze baselines, precision, runtime and held-out cohort. |
 | F1 | Week 3+ | WAIT J2 | Run sealed evaluation once, report paired uncertainty, release recipes, example failures and measured frontier. |
 | M1 | Optional | HOLD | 30B MoE or recovery training after dense evidence and a separate compute budget. |
@@ -27,6 +27,15 @@ Windows are estimates of active work after dependencies clear. The evidence gate
 ## Decisions from the first runs
 
 ### Aggressive sweep handoff
+
+**Matched-ID and SGF results.** The source masks were mounted as a Kaggle Notebook Output in the private [matched-ID replay](https://www.kaggle.com/code/pranavuttarkar/matched-id-pruning-replay?scriptVersionId=387657995). On 100 paired edits, the 3B parent got 86 and energy-1152 got 94. The parent/energy stable scores were 184/192 of 200, and missing scores were 183/191 of 200. At the same cut random got 72 pairs and causal025 got 7. Energy-2816 got 12 pairs. The full replay was still running at the last check. These are exploratory results on generated records, with no uncertainty estimate yet. The energy cut was then physically sliced to 2,831,134,720 parameters, reloaded, and compared with the masked checkpoint on three prompts. Maximum FP16 logit difference was 0.082. The [SGF evaluation](https://www.kaggle.com/code/pranavuttarkar/sgf-energy-cut-evaluation?scriptVersionId=387661142) used the same frozen 120-question development bundle and greedy 24-token answer cap for both readers.
+
+| Retriever | Parent EM | Energy EM | Energy F1 | Parent F1 | Paired EM wins/losses | Paired difference, 95% bootstrap CI |
+|---|---:|---:|---:|---:|---:|---:|
+| Linked | 13/120 | 11/120 | 0.1616 | 0.1698 | 3/5 | −1.67 pp, [−6.67, +2.50] |
+| Graph | 15/120 | 12/120 | 0.2056 | 0.2099 | 3/6 | −2.50 pp, [−7.50, +2.50] |
+
+The [paired audit](https://www.kaggle.com/code/pranavuttarkar/sgf-paired-reader-audit?scriptVersionId=387662671) checks question and method alignment and bundle hash. Bootstrap intervals resample questions, conditional on this model, pruning seed, corpus and development cohort. The low answer rates and interval widths do not establish noninferiority or a frontier. The output files contain per-question answers and scores. The private evaluation notebook consumes the source masks as a notebook output and downloads the frozen public-data development archive `sgf-reader-input.zip` from this branch. The archive contains excerpts and scoring references from the 800–919 development cohort and exposes no sealed 1120+ rows. Reader generation and scoring are separate subprocesses. Do not train or tune on these reader scores. Next, investigate the large candidate-retrieval and reader accuracy gaps, compare a native model of the same physical size and matched quantized parent, and replicate the cut with independent calibration seeds before a sealed test.
 
 Version 2 completed successfully after 3934.7 seconds. At the 1152-channel cut, parent/energy/protected/causal025/causal1 scored 93/97/21/6/0 edit pairs out of 100. At the 2816-channel cut, energy/protected/causal025/causal1 scored 22/1/0/0. These are same-cut results on the initial ID-confounded development set. Energy retained 197/200 stable and 198/200 missing answers at the first cut. The causal method has not shown an advantage. At higher cuts all methods collapsed on paired edits. Source artifact `study-Qwen2.5-3B-Instruct-541-format.json` is 14.87 MB in Kaggle version 2. Use the saved masks for the matched-ID replay before promoting a cut. Commit `82764591` fixes replay to run masks even if the matched-ID parent fails its competency gate.
 
