@@ -18,7 +18,7 @@ Windows are estimates of active work after dependencies clear. The evidence gate
 | S1 | Days 1–2 | DONE | Verified 120 development IDs × 2 methods. Ordered content SHA256 `2bd3e18d445d37b068df8e6f2a735be1197ccc051b5d89acfe55e35ca1711e09`. |
 | P1 | Days 2–3 | PASS 3B | Version 2 Qwen2.5-3B scored 93/100 edit pairs, 193/200 stable and 194/200 missing answers using worked examples. |
 | S2 | Days 2–4 | READY | Compare sequential acquisition and linked binary addresses against linked, BM25 and direct asymmetric fusion at fixed reads and final tokens. |
-| P2 | Days 3–5 | RUNNING | Version 2 completed the first two layers at 86 tile interventions each. Archive the sweep and compare its curves before checkpoint export. |
+| P2 | Days 3–5 | DONE | Version 2 completed 36 layers and six cuts. Energy strongly outperformed the causal selectors. Matched-ID replay remains pending. |
 | J1 | Days 5–7 | WAIT S2,P2 | Cross frozen readers and retrievers. Select one candidate and primary endpoint on development. |
 | J2 | Week 2 | WAIT J1 | Replicate on 7–8B and independently test SQL. Freeze baselines, precision, runtime and held-out cohort. |
 | F1 | Week 3+ | WAIT J2 | Run sealed evaluation once, report paired uncertainty, release recipes, example failures and measured frontier. |
@@ -27,6 +27,8 @@ Windows are estimates of active work after dependencies clear. The evidence gate
 ## Decisions from the first runs
 
 ### Aggressive sweep handoff
+
+Version 2 completed successfully after 3934.7 seconds. At the 1152-channel cut, parent/energy/protected/causal025/causal1 scored 93/97/21/6/0 edit pairs out of 100. At the 2816-channel cut, energy/protected/causal025/causal1 scored 22/1/0/0. These are same-cut results on the initial ID-confounded development set. Energy retained 197/200 stable and 198/200 missing answers at the first cut. The causal method has not shown an advantage. At higher cuts all methods collapsed on paired edits. Source artifact `study-Qwen2.5-3B-Instruct-541-format.json` is 14.87 MB in Kaggle version 2. Use the saved masks for the matched-ID replay before promoting a cut. Commit `82764591` fixes replay to run masks even if the matched-ID parent fails its competency gate.
 
 [Kaggle version 2](https://www.kaggle.com/code/pranavuttarkar/memory-conditioned-pruning-sweep/log?scriptVersionId=387546513) passed the reader gate on 3B and started causal calibration. Layer 0 completed 86 tile tests. No pruning accuracy was available at this checkpoint. The 1.5B parent selected plain continuation and scored 14/100 edit pairs, 87/200 stable and 22/200 missing answers. On its format-selection cohort, worked examples got 24/24 edit pairs and 0/48 missing answers. For 3B, worked examples produced 22/24 edit pairs on format selection, then 93/100 on the fresh cohort. Stable and missing accuracies were 193/200 and 194/200. The three other 3B formats got 0/48 edit answers and 48/48 missing answers on format selection. This pattern identifies strong format sensitivity and abstention bias under the tested prompts. The stronger 7B fallback is unnecessary for this run.
 
