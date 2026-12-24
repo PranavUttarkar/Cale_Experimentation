@@ -16,7 +16,7 @@ Windows are estimates of active work after dependencies clear. The evidence gate
 | S0 | Day 1 | DONE | [MuSiQue reranking](rerank.json) on SGF's archived candidates. Keep current graph classifier. |
 | J0 | Day 1 | DONE | [Live SGF](combined.json) and [two-code control](conflict.json) on 192 documents. Same evidence across all readers. |
 | S1 | Days 1–2 | DONE | Verified 120 development IDs × 2 methods. Ordered content SHA256 `2bd3e18d445d37b068df8e6f2a735be1197ccc051b5d89acfe55e35ca1711e09`. |
-| P1 | Days 2–3 | SUBMITTED | Kaggle version 1 checks 1.5B, with 3B fallback if the parent cannot track edits or stable answers. |
+| P1 | Days 2–3 | FORMAT CHECK | Version 1 completed. Both parents missed the gate. Version 2 tests answer formats on a separate sample before evaluating fresh worlds. |
 | S2 | Days 2–4 | READY | Compare sequential acquisition and linked binary addresses against linked, BM25 and direct asymmetric fusion at fixed reads and final tokens. |
 | P2 | Days 3–5 | IMPLEMENTED | Local causal smoke passed. Kaggle sweeps energy, random, protected-only and two recall weights if P1 passes. Additional baselines and physical validation follow. |
 | J1 | Days 5–7 | WAIT S2,P2 | Cross frozen readers and retrievers. Select one candidate and primary endpoint on development. |
@@ -27,6 +27,10 @@ Windows are estimates of active work after dependencies clear. The evidence gate
 ## Decisions from the first runs
 
 ### Aggressive sweep handoff
+
+[Kaggle version 1](https://www.kaggle.com/code/pranavuttarkar/memory-conditioned-pruning-sweep?scriptVersionId=387533901) completed in 139 seconds. Qwen2.5-1.5B-Instruct got 32/100 edit pairs, 121/200 stable answers and 1/200 missing answers correct. Qwen2.5-3B-Instruct got 0/100, 1/200 and 200/200 respectively. Both runs stopped at parent screening. The second response pattern was almost constant X. Preserve these as failed competency checks.
+
+Version 2 uses `--format-check`. It selects among legacy chat, plain answer continuation, chat with an answer prefix, and the same prefix with worked examples. It chooses by worst paired accuracy across edit, stable and missing cases on 24 separate worlds, breaking ties by edit accuracy then the sum of rates. It freezes that format for pruning and evaluates on 100 fresh worlds (seed 91278). The gates are 70% edit pairs and 80% each on stable and missing answers. All predictions use unrestricted next-token argmax, with surrounding whitespace removed. This is a development format check, with no MuSiQue inputs.
 
 The [private Kaggle notebook](https://www.kaggle.com/code/pranavuttarkar/memory-conditioned-pruning-sweep/edit) submitted version 1 with T4 x2. It fetches `causal.py` from commit `156dfbfa0134c3bc677219a063a424850d737a57` and writes `study-Qwen2.5-*-541.json` under `/kaggle/working`. Check the version status and logs, then archive the JSON after verifying its model revision and arm coverage. The experiment uses synthetic data only. SGF coordination confirmed the existing 800–919 reader bundle and 1120+ holdout boundary. SGF's latent retrieval controls are in `1a1e09b`.
 

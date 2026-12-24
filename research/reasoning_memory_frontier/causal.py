@@ -91,7 +91,7 @@ def summarize(rows, predictions):
 
 
 @torch.inference_mode()
-def run(model_id, n, seed, smoke, output, cuts, baseline_only):
+def run(model_id, n, seed, smoke, output, cuts, baseline_only, format_check):
     device = "cuda" if torch.cuda.is_available() else "cpu"
     if device == "cpu":
         torch.set_num_threads(4)
@@ -102,22 +102,39 @@ def run(model_id, n, seed, smoke, output, cuts, baseline_only):
     width = model.config.intermediate_size
     assert model.config.model_type == "qwen2" and width % 64 == 0
     cal = calibration_rows(seed)
-    dev = list(worlds(n, 91277))
+    eval_seed = 91278 if format_check else 91277
+    dev = list(worlds(n, eval_seed))
     report = dict(model=Path(model_id).name, model_id=model_id,
                   revision=getattr(model.config, "_commit_hash", None),
                   torch=torch.__version__, transformers=transformers.__version__, seed=seed,
                   device=torch.cuda.get_device_name() if device == "cuda" else device,
                   smoke=smoke, baseline_only=baseline_only, width=width, n=n,
-                  parent_parameters=model.num_parameters(), arms={}, interventions=[], dev=dev, calibration=cal)
+                  parent_parameters=model.num_parameters(), arms={}, interventions=[], dev=dev,
+                  calibration=cal, eval_seed=eval_seed)
 
     def save():
         temp = output.with_suffix(".tmp")
         temp.write_text(json.dumps(report), encoding="utf8")
         temp.replace(output)
 
-    def encode(rows):
-        prompts = [tok.apply_chat_template([{"role":"user","content":q+" Return one character only."}],
-                    tokenize=False, add_generation_prompt=True) for _, q, _, _ in rows]
+    examples = ("Examples:\nAssignment: locker 701. Locker 701: code 8. Locker 702: code 4."
+                " The assigned locker's code is 8.\n"
+                "Assignment: locker 703. Locker 701: code 8. Locker 702: code 4."
+                " The assigned locker's code is X.\n\n")
+    def encode(rows, style):
+        prompts = []
+        for family, question, _, _ in rows:
+            content = question + " Return one character only."
+            if style == "plain":
+                prompt = content + "\nAnswer:\n"
+            else:
+                if style == "examples" and family in {"edit", "stable", "missing"}:
+                    content = examples + content
+                prompt = tok.apply_chat_template([{"role": "user", "content": content}],
+                                                  tokenize=False, add_generation_prompt=True)
+                if style != "legacy":
+                    prompt += "Answer:\n"
+            prompts.append(prompt)
         return tok(prompts, padding=True, add_special_tokens=False, return_tensors="pt").to(device)
 
     def token(s):
@@ -129,11 +146,33 @@ def run(model_id, n, seed, smoke, output, cuts, baseline_only):
         hidden = model.model(**batch, use_cache=False).last_hidden_state[:, -1]
         return model.lm_head(hidden).float()
 
-    batches = [encode(dev[i:i+16]) for i in range(0, len(dev), 16)]
+    def predict(rows, style):
+        guesses = []
+        for start in range(0, len(rows), 16):
+            batch = encode(rows[start:start+16], style)
+            guesses.extend(logits(batch).argmax(1).tolist())
+        return [tok.decode([x]).strip() for x in guesses]
+
+    style = "legacy"
+    if format_check:
+        format_rows = list(worlds(8 if smoke else 24, 71301))
+        results = {}
+        for candidate in ("legacy", "plain", "prefill", "examples"):
+            results[candidate] = summarize(format_rows, predict(format_rows, candidate))
+        def score(candidate):
+            result = results[candidate]
+            rates = [result[f]["both"] / (result[f]["total"] // 2)
+                     for f in ("edit", "stable", "missing")]
+            return min(rates), rates[0], sum(rates)
+        style = max(results, key=score)
+        report["format_check"] = dict(seed=71301, stats=results)
+        print("format study", style, results, flush=True)
+    report["prompt_style"] = style
+    batches = [encode(dev[i:i+16], style) for i in range(0, len(dev), 16)]
 
     def evaluate(name):
         guesses = torch.cat([logits(batch).argmax(1) for batch in batches]).tolist()
-        predictions = [tok.decode([x]) for x in guesses]
+        predictions = [tok.decode([x]).strip() for x in guesses]
         stats = summarize(dev, predictions)
         report["arms"][name] = dict(stats=stats, predictions=predictions)
         print(name, stats, flush=True)
@@ -142,12 +181,14 @@ def run(model_id, n, seed, smoke, output, cuts, baseline_only):
 
     parent = evaluate("parent")
     competent = parent["edit"]["both"] >= .7*n and parent["stable"]["correct"] >= 1.6*n
+    if format_check:
+        competent = competent and parent["missing"]["correct"] >= 1.6*n
     report["competent"] = competent
     save()
     if not (competent or smoke or baseline_only):
         return False
 
-    batch = encode(cal)
+    batch = encode(cal, style)
     energy = []
     handles = []
     for layer in layers:
@@ -238,13 +279,15 @@ if __name__ == "__main__":
     parser.add_argument("--worlds", type=int, default=100)
     parser.add_argument("--cuts", nargs="+", type=float, default=[.10, .25, .40, .55, .70, .85])
     parser.add_argument("--baseline-only", action="store_true")
+    parser.add_argument("--format-check", action="store_true")
     args = parser.parse_args()
     if args.worlds < 1 or any(not 0 < cut < 1 for cut in args.cuts):
         parser.error("Use positive world counts and cut fractions between zero and one")
     for model_id in args.models:
-        path = Path(f"study-{Path(model_id).name}-{args.seed}.json")
+        suffix = "-format" if args.format_check else ""
+        path = Path(f"study-{Path(model_id).name}-{args.seed}{suffix}.json")
         if path.exists():
             raise FileExistsError(path)
         if run(model_id, 2 if args.smoke else args.worlds, args.seed, args.smoke, path,
-               args.cuts, args.baseline_only):
+               args.cuts, args.baseline_only, args.format_check):
             break
