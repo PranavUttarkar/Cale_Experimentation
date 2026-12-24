@@ -46,4 +46,20 @@ if __name__ == "__main__":
         print(method, "complete @4, @6", counts)
     for experiment in ("pilot", "combined", "conflict"):
         audit(experiment)
+    for experiment in ("easy-sweep", "easy-refine"):
+        path = Path(__file__).with_name(experiment + ".json")
+        if not path.exists():
+            continue
+        sweep = read(experiment)
+        for arm in sweep["arms"]:
+            rows = arm["rows"]
+            correct = [r["gold"] == r["prediction"] for r in rows]
+            pairs = sum(a and b for a, b in zip(correct[::2], correct[1::2]))
+            assert sum(correct) == arm["top1"] and pairs == arm["pairs"]
+            assert arm["equivalent_parameters"] == sweep["parent_parameters"] - 3*896*24*arm["removed"]
+            print(experiment, "MLP removed", arm["removed"], "pairs", pairs)
+        if "sliced" in sweep:
+            sliced = sweep["sliced"]
+            arm = next(a for a in sweep["arms"] if a["removed"] == sliced["removed"])
+            assert arm["equivalent_parameters"] == sliced["parameters"]
 

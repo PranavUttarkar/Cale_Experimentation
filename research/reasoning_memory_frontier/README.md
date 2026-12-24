@@ -16,15 +16,27 @@ Windows are estimates of active work after dependencies clear. The evidence gate
 | S0 | Day 1 | DONE | [MuSiQue reranking](rerank.json) on SGF's archived candidates. Keep current graph classifier. |
 | J0 | Day 1 | DONE | [Live SGF](combined.json) and [two-code control](conflict.json) on 192 documents. Same evidence across all readers. |
 | S1 | Days 1–2 | DONE | Verified 120 development IDs × 2 methods. Ordered content SHA256 `2bd3e18d445d37b068df8e6f2a735be1197ccc051b5d89acfe55e35ca1711e09`. |
-| P1 | Days 2–3 | READY | Establish parent competency on novel conflicting records, missing evidence and distractors. Promote a capable 1.5–3B dense parent to calibration. |
+| P1 | Days 2–3 | SUBMITTED | Kaggle version 1 checks 1.5B, with 3B fallback if the parent cannot track edits or stable answers. |
 | S2 | Days 2–4 | READY | Compare sequential acquisition and linked binary addresses against linked, BM25 and direct asymmetric fusion at fixed reads and final tokens. |
-| P2 | Days 3–5 | WAIT P1 | Compare memory-conditioned selection against energy, general activation, magnitude, random and reverse at identical widths. |
+| P2 | Days 3–5 | IMPLEMENTED | Local causal smoke passed. Kaggle sweeps energy, random, protected-only and two recall weights if P1 passes. Additional baselines and physical validation follow. |
 | J1 | Days 5–7 | WAIT S2,P2 | Cross frozen readers and retrievers. Select one candidate and primary endpoint on development. |
 | J2 | Week 2 | WAIT J1 | Replicate on 7–8B and independently test SQL. Freeze baselines, precision, runtime and held-out cohort. |
 | F1 | Week 3+ | WAIT J2 | Run sealed evaluation once, report paired uncertainty, release recipes, example failures and measured frontier. |
 | M1 | Optional | HOLD | 30B MoE or recovery training after dense evidence and a separate compute budget. |
 
 ## Decisions from the first runs
+
+### Aggressive sweep handoff
+
+The [private Kaggle notebook](https://www.kaggle.com/code/pranavuttarkar/memory-conditioned-pruning-sweep/edit) submitted version 1 with T4 x2. It fetches `causal.py` from commit `156dfbfa0134c3bc677219a063a424850d737a57` and writes `study-Qwen2.5-*-541.json` under `/kaggle/working`. Check the version status and logs, then archive the JSON after verifying its model revision and arm coverage. The experiment uses synthetic data only. SGF coordination confirmed the existing 800–919 reader bundle and 1120+ holdout boundary. SGF's latent retrieval controls are in `1a1e09b`.
+
+Compare 10/25/40/55/70/85% MLP width cuts rounded to 128-channel tiles. Each selector gives a nested ordering within a layer. The score uses the largest positive normalized damage to a protected family, minus the weighted amount of closed-book damage recoverable with supplied evidence. Compare weights 0, .25 and 1 to isolate the restoration term, with energy and random controls. Verify the full joint mask at every cut. The first run uses eight easy fact triples and a small protected calibration suite. Rankings from isolated interventions may degrade at large cuts through interactions. The reported parameter counts are arithmetic equivalents for physical slicing. Measure real size and latency after materializing shortlisted rungs.
+
+To materialize a shortlisted point, run `python export_cut.py RUN.json causal025 REMOVED_CHANNELS OUTPUT_DIR --model Qwen/Qwen2.5-1.5B-Instruct` using the actual model and width from the report. Version 1 requires the explicit model ID. New reports store it. The exporter validates the channel order, constructs narrower dense projections, checks parameter count and mask equivalence, and reloads the checkpoint before publishing the local directory. Keep checkpoint files out of Git.
+
+The [easy retrieval-control sweep](easy-sweep.json) kept all 12 pairs correct from 0 through 69.7% MLP width removal. The [refinement](easy-refine.json) found 1/12 at 73.7%, 0/12 at 77.6%, and 1/12 at 81.6%. At 85.5%, next-digit accuracy fell to 3/24 and paired accuracy was 0/12. The first observed cliff lies between 69.7% and 73.7% on this cohort. A physical 69.7% cut produced 275,208,064 parameters, down from 494,032,768 (44.3% total reduction). Its logits matched the masked model within 0.000171 on the 24 prompts. This is a narrow evidence-copying result with title-linked retrieval and a single possible answer visible. A separate 0.5B competency pilot got 0/24 edit pairs and 2/48 stable answers on the stricter task. Use the larger-model run to assess the reasoning cutoff.
+
+Use the absolute parent competency gate before interpreting relative preservation. On competent parents, inspect where paired edit accuracy falls below 90% of the parent alongside stable accuracy and missing-evidence error. Report the first tested crossing and bracket it with adjacent rungs. If the curve recovers at higher cuts, report every crossing. Confirm promising cuts with independent calibration seeds and the frozen SGF reader bundle. If both parents fail the gate, keep their raw outcomes, develop a format check on a separate cohort, and rerun with a competent parent. A CPU baseline-only run on the 0.5B model deliberately probes below the gate as a diagnostic. The separate `easy_sweep.py` uses the archived single-candidate SGF evidence to measure an evidence-copying limit. Treat it separately from the paired reasoning limit.
 
 **Next action** Run the verification commands below. Then implement P1 on Kaggle with Qwen2.5-1.5B-Instruct, escalating to 3B if needed. Keep both codes visible. Use 100 worlds per family, paired correct as the primary measure and original accuracy, edited accuracy and identical-answer rate as diagnostics. Fix one prompt on separate development examples. Generate new worlds with disjoint identifiers for calibration. Continue only after the competency gate. Test the chosen parent on the S1 evidence bundle with greedy short free answers and score offline. Do not repeat the 0.5B easy task as a quality benchmark.
 
@@ -69,6 +81,8 @@ python rerank.py $sgf --out repeat-rerank.json
 python pilot.py --out repeat-pilot.json
 python pilot.py --sgf $sgf --pairs 12 --out repeat-combined.json
 python pilot.py --sgf $sgf --pairs 12 --conflict-only --out repeat-conflict.json
+python easy_sweep.py --output repeat-easy-sweep.json
+python easy_sweep.py --cuts .74 .78 .82 --output repeat-easy-refine.json
 ```
 
 Use `--model` to point to another Qwen2 checkpoint. Local probes use a single next digit, no generation loop. The full evaluation requires free responses, correct evidence citations, response lengths, unanswerable cases and paired source-cluster intervals. Never use forced choices for headline accuracy.

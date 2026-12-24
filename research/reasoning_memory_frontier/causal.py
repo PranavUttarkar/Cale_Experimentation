@@ -103,7 +103,8 @@ def run(model_id, n, seed, smoke, output, cuts, baseline_only):
     assert model.config.model_type == "qwen2" and width % 64 == 0
     cal = calibration_rows(seed)
     dev = list(worlds(n, 91277))
-    report = dict(model=Path(model_id).name, revision=getattr(model.config, "_commit_hash", None),
+    report = dict(model=Path(model_id).name, model_id=model_id,
+                  revision=getattr(model.config, "_commit_hash", None),
                   torch=torch.__version__, transformers=transformers.__version__, seed=seed,
                   device=torch.cuda.get_device_name() if device == "cuda" else device,
                   smoke=smoke, baseline_only=baseline_only, width=width, n=n,
