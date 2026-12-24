@@ -192,7 +192,7 @@ def run(model_id, n, seed, smoke, output, cuts, baseline_only, format_check, mat
         competent = competent and parent["missing"]["correct"] >= 1.6*n
     report["competent"] = competent
     save()
-    if not (competent or smoke or baseline_only):
+    if not (competent or smoke or baseline_only or replay):
         return False
 
     if replay:
