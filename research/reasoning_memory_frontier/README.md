@@ -30,7 +30,11 @@ Windows are estimates of active work after dependencies clear. The evidence gate
 
 [Kaggle version 1](https://www.kaggle.com/code/pranavuttarkar/memory-conditioned-pruning-sweep?scriptVersionId=387533901) completed in 139 seconds. Qwen2.5-1.5B-Instruct got 32/100 edit pairs, 121/200 stable answers and 1/200 missing answers correct. Qwen2.5-3B-Instruct got 0/100, 1/200 and 200/200 respectively. Both runs stopped at parent screening. The second response pattern was almost constant X. Preserve these as failed competency checks.
 
-Version 2 uses `--format-check`. It selects among legacy chat, plain answer continuation, chat with an answer prefix, and the same prefix with worked examples. It chooses by worst paired accuracy across edit, stable and missing cases on 24 separate worlds, breaking ties by edit accuracy then the sum of rates. It freezes that format for pruning and evaluates on 100 fresh worlds (seed 91278). The gates are 70% edit pairs and 80% each on stable and missing answers. All predictions use unrestricted next-token argmax, with surrounding whitespace removed. This is a development format check, with no MuSiQue inputs.
+Kaggle version 2 was submitted to T4 x2 with `--format-check` at commit `eaf81b06`. It selects among legacy chat, plain answer continuation, chat with an answer prefix, and the same prefix with worked examples. It chooses by worst paired accuracy across edit, stable and missing cases on 24 separate worlds, breaking ties by edit accuracy then the sum of rates. It freezes that format for pruning and evaluates on 100 fresh worlds (seed 91278). The gates are 70% edit pairs and 80% each on stable and missing answers. All predictions use unrestricted next-token argmax, with surrounding whitespace removed. This is a development format check, with no MuSiQue inputs. Run `python study_summary.py REPORT.json` to audit the pair counts and compare matched cuts with the energy control.
+
+SGF commit `2f53b71` shows that candidate discovery remains the bottleneck for four-hop queries, and graph walks complement the semantic pool. Use the existing linked and graph evidence for the first reader comparison. `reader_eval.py` verifies the frozen 800–919 bundle, freezes the excerpts and generates short answers. Its offline scoring path reads the references. Run both readers with the same precision, prompt and evidence hash. The last public evaluation split remains reserved from row 1120.
+
+The [local reader smoke](reader-smoke-scores.json) generated both retrieval arms on four paired development IDs. Exact match was zero on both. Graph word F1 was 0.167 and linked word F1 was zero. The sample checks generation and offline scoring. It is too small to compare retrievers. Version 2 was last seen queued. After it finishes, only promote masks from a capable parent and run the same saved reader inputs on the intact model, matched energy cut and causal cut.
 
 The [private Kaggle notebook](https://www.kaggle.com/code/pranavuttarkar/memory-conditioned-pruning-sweep/edit) submitted version 1 with T4 x2. It fetches `causal.py` from commit `156dfbfa0134c3bc677219a063a424850d737a57` and writes `study-Qwen2.5-*-541.json` under `/kaggle/working`. Check the version status and logs, then archive the JSON after verifying its model revision and arm coverage. The experiment uses synthetic data only. SGF coordination confirmed the existing 800–919 reader bundle and 1120+ holdout boundary. SGF's latent retrieval controls are in `1a1e09b`.
 
@@ -81,6 +85,8 @@ PowerShell, using the local sibling SGF checkout with its cached graph data and 
 $sgf = (Resolve-Path '../../../../IMplement Semantic gravity fields').Path
 python check.py
 python evidence.py $sgf
+python reader_eval.py $sgf parent-answers.json --model Qwen/Qwen2.5-1.5B-Instruct
+python reader_eval.py $sgf parent-scores.json --predictions parent-answers.json
 python rerank.py $sgf --out repeat-rerank.json
 python pilot.py --out repeat-pilot.json
 python pilot.py --sgf $sgf --pairs 12 --out repeat-combined.json

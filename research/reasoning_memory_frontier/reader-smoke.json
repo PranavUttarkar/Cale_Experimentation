@@ -1,0 +1,68 @@
+{
+  "model": "../../../models/qwen2.5-0.5b",
+  "revision": null,
+  "parameters": 494032768,
+  "device": "cpu",
+  "dtype": "torch.float32",
+  "instruction": "Use the passages to answer the question. Give only the shortest answer.",
+  "bundle": "5123a273df6010e66f9b4da8b3bde66d5786661cd02b90591c00f7cbffd75cef",
+  "max_new_tokens": 24,
+  "answers": [
+    {
+      "id": "2hop__24661_81961",
+      "method": "linked",
+      "answer": "March 6, 1999",
+      "input_tokens": 358,
+      "batch_seconds": 42.257383099989966
+    },
+    {
+      "id": "2hop__24661_81961",
+      "method": "graph",
+      "answer": "October 17, 2017",
+      "input_tokens": 666,
+      "batch_seconds": 42.257383099989966
+    },
+    {
+      "id": "2hop__332453_139339",
+      "method": "linked",
+      "answer": "Griffin Dunne",
+      "input_tokens": 395,
+      "batch_seconds": 42.257383099989966
+    },
+    {
+      "id": "2hop__332453_139339",
+      "method": "graph",
+      "answer": "A. Griffin Dunne",
+      "input_tokens": 550,
+      "batch_seconds": 42.257383099989966
+    },
+    {
+      "id": "4hop3__312119_132409_371500_35031",
+      "method": "linked",
+      "answer": "Andhra Pradesh",
+      "input_tokens": 473,
+      "batch_seconds": 42.257383099989966
+    },
+    {
+      "id": "4hop3__312119_132409_371500_35031",
+      "method": "graph",
+      "answer": "Los Angeles",
+      "input_tokens": 626,
+      "batch_seconds": 42.257383099989966
+    },
+    {
+      "id": "2hop__123145_66723",
+      "method": "linked",
+      "answer": "Lee M. Russell",
+      "input_tokens": 371,
+      "batch_seconds": 42.257383099989966
+    },
+    {
+      "id": "2hop__123145_66723",
+      "method": "graph",
+      "answer": "Bobelle Sconiers Harrell",
+      "input_tokens": 502,
+      "batch_seconds": 42.257383099989966
+    }
+  ]
+}
