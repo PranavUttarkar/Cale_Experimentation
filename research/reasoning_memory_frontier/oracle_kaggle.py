@@ -27,22 +27,27 @@ def main():
     if len(masks) != 1:
         raise ValueError(f"Expected one source-mask report, found {masks}")
     result = json.loads(masks[0].read_text())
-    if result['arms']['energy-1152']['removed_per_layer'] != 1152 or not result['revision']:
-        raise ValueError("Unexpected source mask or absent parent revision")
+    if result['arms']['energy-1152']['removed_per_layer'] != 1152:
+        raise ValueError("Unexpected source mask")
     root = Path('/tmp/oracle_run')
     unpack(root/'sgf-reader-input.zip', root/'bundle')
     unpack(root/'sgf-oracle-development.zip', root)
     model_id = 'Qwen/Qwen2.5-3B-Instruct'
     native_id = 'Qwen/Qwen2.5-1.5B-Instruct'
+    # Old sweep reports did not capture a revision under Transformers 5.
+    # Resolve once and share this exact snapshot across the parent and exporter.
+    parent_revision = result['revision'] or HfApi().model_info(model_id).sha
     native_revision = HfApi().model_info(native_id).sha
     patterns = ['*.json', '*.safetensors', '*.model', '*.txt', '*.tiktoken', '*.jinja']
-    parent = snapshot_download(model_id, revision=result['revision'], allow_patterns=patterns)
+    parent = snapshot_download(model_id, revision=parent_revision, allow_patterns=patterns)
     native = snapshot_download(native_id, revision=native_revision, allow_patterns=patterns)
     out = Path('/kaggle/working')
-    (out/'model-revisions.json').write_text(json.dumps({model_id: result['revision'],
-                                                        native_id: native_revision}, indent=2))
+    (out/'model-revisions.json').write_text(json.dumps({model_id: parent_revision,
+                                                        native_id: native_revision,
+                                                        'source_sweep_revision': result['revision'],
+                                                        'source_sweep_revision_known': bool(result['revision'])}, indent=2))
     checkpoint = Path('/kaggle/temp/energy-oracle')
-    execute(root/'export_cut.py', masks[0], 'energy', '1152', checkpoint, '--model', model_id)
+    execute(root/'export_cut.py', masks[0], 'energy', '1152', checkpoint, '--model', parent)
     for name, model in [('parent', parent), ('energy', checkpoint), ('native', native)]:
         answers = out/f'oracle-{name}-answers.json'
         common = ['--oracle', root/'joint_oracle_evidence.jsonl']
