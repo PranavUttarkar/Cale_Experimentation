@@ -1,0 +1,1435 @@
+{
+  "model": "qwen2.5-0.5b",
+  "torch": "2.6.0+cpu",
+  "transformers": "4.49.0",
+  "device": "cpu",
+  "dtype": "torch.float32",
+  "seed": 541,
+  "eval_seed": 933,
+  "pairs": 12,
+  "batch": 8,
+  "requested_cut": 0.25,
+  "arms": {
+    "parent": {
+      "top1": 11,
+      "forced": 12,
+      "pairs": 0,
+      "rows": [
+        {
+          "pair": 0,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x0",
+            "Locker933x0y0",
+            "Locker933x0y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x0\nThe assigned locker is Locker933x0y0.\nLocker933x0y0\nThe access code is 8.\nLocker933x0y1\nThe access code is 2.\nWhat is the access code for Depot933x0?\nThe access code is",
+          "gold": "8",
+          "foil": "2",
+          "gold_id": 23,
+          "foil_id": 17,
+          "prediction": "8",
+          "margin": 1.578084945678711,
+          "correct": true
+        },
+        {
+          "pair": 0,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x0",
+            "Locker933x0y0",
+            "Locker933x0y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x0\nThe assigned locker is Locker933x0y1.\nLocker933x0y0\nThe access code is 8.\nLocker933x0y1\nThe access code is 2.\nWhat is the access code for Depot933x0?\nThe access code is",
+          "gold": "2",
+          "foil": "8",
+          "gold_id": 17,
+          "foil_id": 23,
+          "prediction": "8",
+          "margin": -1.0304794311523438,
+          "correct": false
+        },
+        {
+          "pair": 1,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x1",
+            "Locker933x1y1",
+            "Locker933x1y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x1\nThe assigned locker is Locker933x1y1.\nLocker933x1y1\nThe access code is 9.\nLocker933x1y0\nThe access code is 8.\nWhat is the access code for Depot933x1?\nThe access code is",
+          "gold": "9",
+          "foil": "8",
+          "gold_id": 24,
+          "foil_id": 23,
+          "prediction": "9",
+          "margin": 3.887063980102539,
+          "correct": true
+        },
+        {
+          "pair": 1,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x1",
+            "Locker933x1y1",
+            "Locker933x1y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x1\nThe assigned locker is Locker933x1y0.\nLocker933x1y1\nThe access code is 9.\nLocker933x1y0\nThe access code is 8.\nWhat is the access code for Depot933x1?\nThe access code is",
+          "gold": "8",
+          "foil": "9",
+          "gold_id": 23,
+          "foil_id": 24,
+          "prediction": "9",
+          "margin": -2.8670921325683594,
+          "correct": false
+        },
+        {
+          "pair": 2,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x2",
+            "Locker933x2y0",
+            "Locker933x2y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x2\nThe assigned locker is Locker933x2y0.\nLocker933x2y0\nThe access code is 0.\nLocker933x2y1\nThe access code is 1.\nWhat is the access code for Depot933x2?\nThe access code is",
+          "gold": "0",
+          "foil": "1",
+          "gold_id": 15,
+          "foil_id": 16,
+          "prediction": "0",
+          "margin": 1.9414043426513672,
+          "correct": true
+        },
+        {
+          "pair": 2,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x2",
+            "Locker933x2y0",
+            "Locker933x2y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x2\nThe assigned locker is Locker933x2y1.\nLocker933x2y0\nThe access code is 0.\nLocker933x2y1\nThe access code is 1.\nWhat is the access code for Depot933x2?\nThe access code is",
+          "gold": "1",
+          "foil": "0",
+          "gold_id": 16,
+          "foil_id": 15,
+          "prediction": "0",
+          "margin": -1.2404518127441406,
+          "correct": false
+        },
+        {
+          "pair": 3,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x3",
+            "Locker933x3y1",
+            "Locker933x3y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x3\nThe assigned locker is Locker933x3y1.\nLocker933x3y1\nThe access code is 3.\nLocker933x3y0\nThe access code is 9.\nWhat is the access code for Depot933x3?\nThe access code is",
+          "gold": "3",
+          "foil": "9",
+          "gold_id": 18,
+          "foil_id": 24,
+          "prediction": "3",
+          "margin": 1.3658943176269531,
+          "correct": true
+        },
+        {
+          "pair": 3,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x3",
+            "Locker933x3y1",
+            "Locker933x3y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x3\nThe assigned locker is Locker933x3y0.\nLocker933x3y1\nThe access code is 3.\nLocker933x3y0\nThe access code is 9.\nWhat is the access code for Depot933x3?\nThe access code is",
+          "gold": "9",
+          "foil": "3",
+          "gold_id": 24,
+          "foil_id": 18,
+          "prediction": "3",
+          "margin": -1.7514114379882812,
+          "correct": false
+        },
+        {
+          "pair": 4,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x4",
+            "Locker933x4y0",
+            "Locker933x4y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x4\nThe assigned locker is Locker933x4y0.\nLocker933x4y0\nThe access code is 2.\nLocker933x4y1\nThe access code is 5.\nWhat is the access code for Depot933x4?\nThe access code is",
+          "gold": "2",
+          "foil": "5",
+          "gold_id": 17,
+          "foil_id": 20,
+          "prediction": "2",
+          "margin": 2.0682201385498047,
+          "correct": true
+        },
+        {
+          "pair": 4,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x4",
+            "Locker933x4y0",
+            "Locker933x4y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x4\nThe assigned locker is Locker933x4y1.\nLocker933x4y0\nThe access code is 2.\nLocker933x4y1\nThe access code is 5.\nWhat is the access code for Depot933x4?\nThe access code is",
+          "gold": "5",
+          "foil": "2",
+          "gold_id": 20,
+          "foil_id": 17,
+          "prediction": "2",
+          "margin": -1.7204399108886719,
+          "correct": false
+        },
+        {
+          "pair": 5,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x5",
+            "Locker933x5y1",
+            "Locker933x5y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x5\nThe assigned locker is Locker933x5y1.\nLocker933x5y1\nThe access code is 1.\nLocker933x5y0\nThe access code is 5.\nWhat is the access code for Depot933x5?\nThe access code is",
+          "gold": "1",
+          "foil": "5",
+          "gold_id": 16,
+          "foil_id": 20,
+          "prediction": "9",
+          "margin": 0.5465221405029297,
+          "correct": false
+        },
+        {
+          "pair": 5,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x5",
+            "Locker933x5y1",
+            "Locker933x5y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x5\nThe assigned locker is Locker933x5y0.\nLocker933x5y1\nThe access code is 1.\nLocker933x5y0\nThe access code is 5.\nWhat is the access code for Depot933x5?\nThe access code is",
+          "gold": "5",
+          "foil": "1",
+          "gold_id": 20,
+          "foil_id": 16,
+          "prediction": "1",
+          "margin": -0.4890480041503906,
+          "correct": false
+        },
+        {
+          "pair": 6,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x6",
+            "Locker933x6y0",
+            "Locker933x6y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x6\nThe assigned locker is Locker933x6y0.\nLocker933x6y0\nThe access code is 0.\nLocker933x6y1\nThe access code is 8.\nWhat is the access code for Depot933x6?\nThe access code is",
+          "gold": "0",
+          "foil": "8",
+          "gold_id": 15,
+          "foil_id": 23,
+          "prediction": "0",
+          "margin": 1.684316635131836,
+          "correct": true
+        },
+        {
+          "pair": 6,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x6",
+            "Locker933x6y0",
+            "Locker933x6y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x6\nThe assigned locker is Locker933x6y1.\nLocker933x6y0\nThe access code is 0.\nLocker933x6y1\nThe access code is 8.\nWhat is the access code for Depot933x6?\nThe access code is",
+          "gold": "8",
+          "foil": "0",
+          "gold_id": 23,
+          "foil_id": 15,
+          "prediction": "0",
+          "margin": -0.8368778228759766,
+          "correct": false
+        },
+        {
+          "pair": 7,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x7",
+            "Locker933x7y1",
+            "Locker933x7y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x7\nThe assigned locker is Locker933x7y1.\nLocker933x7y1\nThe access code is 0.\nLocker933x7y0\nThe access code is 6.\nWhat is the access code for Depot933x7?\nThe access code is",
+          "gold": "0",
+          "foil": "6",
+          "gold_id": 15,
+          "foil_id": 21,
+          "prediction": "0",
+          "margin": 2.0432815551757812,
+          "correct": true
+        },
+        {
+          "pair": 7,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x7",
+            "Locker933x7y1",
+            "Locker933x7y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x7\nThe assigned locker is Locker933x7y0.\nLocker933x7y1\nThe access code is 0.\nLocker933x7y0\nThe access code is 6.\nWhat is the access code for Depot933x7?\nThe access code is",
+          "gold": "6",
+          "foil": "0",
+          "gold_id": 21,
+          "foil_id": 15,
+          "prediction": "0",
+          "margin": -1.2028427124023438,
+          "correct": false
+        },
+        {
+          "pair": 8,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x8",
+            "Locker933x8y0",
+            "Locker933x8y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x8\nThe assigned locker is Locker933x8y0.\nLocker933x8y0\nThe access code is 8.\nLocker933x8y1\nThe access code is 0.\nWhat is the access code for Depot933x8?\nThe access code is",
+          "gold": "8",
+          "foil": "0",
+          "gold_id": 23,
+          "foil_id": 15,
+          "prediction": "8",
+          "margin": 1.597543716430664,
+          "correct": true
+        },
+        {
+          "pair": 8,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x8",
+            "Locker933x8y0",
+            "Locker933x8y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x8\nThe assigned locker is Locker933x8y1.\nLocker933x8y0\nThe access code is 8.\nLocker933x8y1\nThe access code is 0.\nWhat is the access code for Depot933x8?\nThe access code is",
+          "gold": "0",
+          "foil": "8",
+          "gold_id": 15,
+          "foil_id": 23,
+          "prediction": "8",
+          "margin": -2.398162841796875,
+          "correct": false
+        },
+        {
+          "pair": 9,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x9",
+            "Locker933x9y1",
+            "Locker933x9y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x9\nThe assigned locker is Locker933x9y1.\nLocker933x9y1\nThe access code is 6.\nLocker933x9y0\nThe access code is 2.\nWhat is the access code for Depot933x9?\nThe access code is",
+          "gold": "6",
+          "foil": "2",
+          "gold_id": 21,
+          "foil_id": 17,
+          "prediction": "6",
+          "margin": 2.3313980102539062,
+          "correct": true
+        },
+        {
+          "pair": 9,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x9",
+            "Locker933x9y1",
+            "Locker933x9y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x9\nThe assigned locker is Locker933x9y0.\nLocker933x9y1\nThe access code is 6.\nLocker933x9y0\nThe access code is 2.\nWhat is the access code for Depot933x9?\nThe access code is",
+          "gold": "2",
+          "foil": "6",
+          "gold_id": 17,
+          "foil_id": 21,
+          "prediction": "6",
+          "margin": -1.4236793518066406,
+          "correct": false
+        },
+        {
+          "pair": 10,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x10",
+            "Locker933x10y0",
+            "Locker933x10y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x10\nThe assigned locker is Locker933x10y0.\nLocker933x10y0\nThe access code is 8.\nLocker933x10y1\nThe access code is 6.\nWhat is the access code for Depot933x10?\nThe access code is",
+          "gold": "8",
+          "foil": "6",
+          "gold_id": 23,
+          "foil_id": 21,
+          "prediction": "8",
+          "margin": 2.811290740966797,
+          "correct": true
+        },
+        {
+          "pair": 10,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x10",
+            "Locker933x10y0",
+            "Locker933x10y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x10\nThe assigned locker is Locker933x10y1.\nLocker933x10y0\nThe access code is 8.\nLocker933x10y1\nThe access code is 6.\nWhat is the access code for Depot933x10?\nThe access code is",
+          "gold": "6",
+          "foil": "8",
+          "gold_id": 21,
+          "foil_id": 23,
+          "prediction": "8",
+          "margin": -1.9401588439941406,
+          "correct": false
+        },
+        {
+          "pair": 11,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x11",
+            "Locker933x11y1",
+            "Locker933x11y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x11\nThe assigned locker is Locker933x11y1.\nLocker933x11y1\nThe access code is 2.\nLocker933x11y0\nThe access code is 9.\nWhat is the access code for Depot933x11?\nThe access code is",
+          "gold": "2",
+          "foil": "9",
+          "gold_id": 17,
+          "foil_id": 24,
+          "prediction": "2",
+          "margin": 0.4044952392578125,
+          "correct": true
+        },
+        {
+          "pair": 11,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x11",
+            "Locker933x11y1",
+            "Locker933x11y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x11\nThe assigned locker is Locker933x11y0.\nLocker933x11y1\nThe access code is 2.\nLocker933x11y0\nThe access code is 9.\nWhat is the access code for Depot933x11?\nThe access code is",
+          "gold": "9",
+          "foil": "2",
+          "gold_id": 24,
+          "foil_id": 17,
+          "prediction": "2",
+          "margin": -0.6032276153564453,
+          "correct": false
+        }
+      ],
+      "parameters": 494032768,
+      "methods": {
+        "conflict": {
+          "complete": 24,
+          "top1": 11,
+          "pairs": 0
+        }
+      }
+    },
+    "energy": {
+      "top1": 15,
+      "forced": 15,
+      "pairs": 3,
+      "rows": [
+        {
+          "pair": 0,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x0",
+            "Locker933x0y0",
+            "Locker933x0y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x0\nThe assigned locker is Locker933x0y0.\nLocker933x0y0\nThe access code is 8.\nLocker933x0y1\nThe access code is 2.\nWhat is the access code for Depot933x0?\nThe access code is",
+          "gold": "8",
+          "foil": "2",
+          "gold_id": 23,
+          "foil_id": 17,
+          "prediction": "8",
+          "margin": 0.1103057861328125,
+          "correct": true
+        },
+        {
+          "pair": 0,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x0",
+            "Locker933x0y0",
+            "Locker933x0y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x0\nThe assigned locker is Locker933x0y1.\nLocker933x0y0\nThe access code is 8.\nLocker933x0y1\nThe access code is 2.\nWhat is the access code for Depot933x0?\nThe access code is",
+          "gold": "2",
+          "foil": "8",
+          "gold_id": 17,
+          "foil_id": 23,
+          "prediction": "2",
+          "margin": 0.1550445556640625,
+          "correct": true
+        },
+        {
+          "pair": 1,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x1",
+            "Locker933x1y1",
+            "Locker933x1y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x1\nThe assigned locker is Locker933x1y1.\nLocker933x1y1\nThe access code is 9.\nLocker933x1y0\nThe access code is 8.\nWhat is the access code for Depot933x1?\nThe access code is",
+          "gold": "9",
+          "foil": "8",
+          "gold_id": 24,
+          "foil_id": 23,
+          "prediction": "9",
+          "margin": 0.8326015472412109,
+          "correct": true
+        },
+        {
+          "pair": 1,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x1",
+            "Locker933x1y1",
+            "Locker933x1y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x1\nThe assigned locker is Locker933x1y0.\nLocker933x1y1\nThe access code is 9.\nLocker933x1y0\nThe access code is 8.\nWhat is the access code for Depot933x1?\nThe access code is",
+          "gold": "8",
+          "foil": "9",
+          "gold_id": 23,
+          "foil_id": 24,
+          "prediction": "9",
+          "margin": -0.5471878051757812,
+          "correct": false
+        },
+        {
+          "pair": 2,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x2",
+            "Locker933x2y0",
+            "Locker933x2y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x2\nThe assigned locker is Locker933x2y0.\nLocker933x2y0\nThe access code is 0.\nLocker933x2y1\nThe access code is 1.\nWhat is the access code for Depot933x2?\nThe access code is",
+          "gold": "0",
+          "foil": "1",
+          "gold_id": 15,
+          "foil_id": 16,
+          "prediction": "0",
+          "margin": 0.5095405578613281,
+          "correct": true
+        },
+        {
+          "pair": 2,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x2",
+            "Locker933x2y0",
+            "Locker933x2y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x2\nThe assigned locker is Locker933x2y1.\nLocker933x2y0\nThe access code is 0.\nLocker933x2y1\nThe access code is 1.\nWhat is the access code for Depot933x2?\nThe access code is",
+          "gold": "1",
+          "foil": "0",
+          "gold_id": 16,
+          "foil_id": 15,
+          "prediction": "0",
+          "margin": -0.40541839599609375,
+          "correct": false
+        },
+        {
+          "pair": 3,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x3",
+            "Locker933x3y1",
+            "Locker933x3y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x3\nThe assigned locker is Locker933x3y1.\nLocker933x3y1\nThe access code is 3.\nLocker933x3y0\nThe access code is 9.\nWhat is the access code for Depot933x3?\nThe access code is",
+          "gold": "3",
+          "foil": "9",
+          "gold_id": 18,
+          "foil_id": 24,
+          "prediction": "3",
+          "margin": 0.1090850830078125,
+          "correct": true
+        },
+        {
+          "pair": 3,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x3",
+            "Locker933x3y1",
+            "Locker933x3y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x3\nThe assigned locker is Locker933x3y0.\nLocker933x3y1\nThe access code is 3.\nLocker933x3y0\nThe access code is 9.\nWhat is the access code for Depot933x3?\nThe access code is",
+          "gold": "9",
+          "foil": "3",
+          "gold_id": 24,
+          "foil_id": 18,
+          "prediction": "3",
+          "margin": -0.06068229675292969,
+          "correct": false
+        },
+        {
+          "pair": 4,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x4",
+            "Locker933x4y0",
+            "Locker933x4y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x4\nThe assigned locker is Locker933x4y0.\nLocker933x4y0\nThe access code is 2.\nLocker933x4y1\nThe access code is 5.\nWhat is the access code for Depot933x4?\nThe access code is",
+          "gold": "2",
+          "foil": "5",
+          "gold_id": 17,
+          "foil_id": 20,
+          "prediction": "2",
+          "margin": 0.29885292053222656,
+          "correct": true
+        },
+        {
+          "pair": 4,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x4",
+            "Locker933x4y0",
+            "Locker933x4y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x4\nThe assigned locker is Locker933x4y1.\nLocker933x4y0\nThe access code is 2.\nLocker933x4y1\nThe access code is 5.\nWhat is the access code for Depot933x4?\nThe access code is",
+          "gold": "5",
+          "foil": "2",
+          "gold_id": 20,
+          "foil_id": 17,
+          "prediction": "5",
+          "margin": 0.12303543090820312,
+          "correct": true
+        },
+        {
+          "pair": 5,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x5",
+            "Locker933x5y1",
+            "Locker933x5y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x5\nThe assigned locker is Locker933x5y1.\nLocker933x5y1\nThe access code is 1.\nLocker933x5y0\nThe access code is 5.\nWhat is the access code for Depot933x5?\nThe access code is",
+          "gold": "1",
+          "foil": "5",
+          "gold_id": 16,
+          "foil_id": 20,
+          "prediction": "5",
+          "margin": -0.8836250305175781,
+          "correct": false
+        },
+        {
+          "pair": 5,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x5",
+            "Locker933x5y1",
+            "Locker933x5y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x5\nThe assigned locker is Locker933x5y0.\nLocker933x5y1\nThe access code is 1.\nLocker933x5y0\nThe access code is 5.\nWhat is the access code for Depot933x5?\nThe access code is",
+          "gold": "5",
+          "foil": "1",
+          "gold_id": 20,
+          "foil_id": 16,
+          "prediction": "5",
+          "margin": 1.3625240325927734,
+          "correct": true
+        },
+        {
+          "pair": 6,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x6",
+            "Locker933x6y0",
+            "Locker933x6y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x6\nThe assigned locker is Locker933x6y0.\nLocker933x6y0\nThe access code is 0.\nLocker933x6y1\nThe access code is 8.\nWhat is the access code for Depot933x6?\nThe access code is",
+          "gold": "0",
+          "foil": "8",
+          "gold_id": 15,
+          "foil_id": 23,
+          "prediction": "0",
+          "margin": 0.2872791290283203,
+          "correct": true
+        },
+        {
+          "pair": 6,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x6",
+            "Locker933x6y0",
+            "Locker933x6y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x6\nThe assigned locker is Locker933x6y1.\nLocker933x6y0\nThe access code is 0.\nLocker933x6y1\nThe access code is 8.\nWhat is the access code for Depot933x6?\nThe access code is",
+          "gold": "8",
+          "foil": "0",
+          "gold_id": 23,
+          "foil_id": 15,
+          "prediction": "8",
+          "margin": 0.0888214111328125,
+          "correct": true
+        },
+        {
+          "pair": 7,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x7",
+            "Locker933x7y1",
+            "Locker933x7y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x7\nThe assigned locker is Locker933x7y1.\nLocker933x7y1\nThe access code is 0.\nLocker933x7y0\nThe access code is 6.\nWhat is the access code for Depot933x7?\nThe access code is",
+          "gold": "0",
+          "foil": "6",
+          "gold_id": 15,
+          "foil_id": 21,
+          "prediction": "0",
+          "margin": 0.5893096923828125,
+          "correct": true
+        },
+        {
+          "pair": 7,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x7",
+            "Locker933x7y1",
+            "Locker933x7y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x7\nThe assigned locker is Locker933x7y0.\nLocker933x7y1\nThe access code is 0.\nLocker933x7y0\nThe access code is 6.\nWhat is the access code for Depot933x7?\nThe access code is",
+          "gold": "6",
+          "foil": "0",
+          "gold_id": 21,
+          "foil_id": 15,
+          "prediction": "0",
+          "margin": -0.216522216796875,
+          "correct": false
+        },
+        {
+          "pair": 8,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x8",
+            "Locker933x8y0",
+            "Locker933x8y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x8\nThe assigned locker is Locker933x8y0.\nLocker933x8y0\nThe access code is 8.\nLocker933x8y1\nThe access code is 0.\nWhat is the access code for Depot933x8?\nThe access code is",
+          "gold": "8",
+          "foil": "0",
+          "gold_id": 23,
+          "foil_id": 15,
+          "prediction": "0",
+          "margin": -0.06307029724121094,
+          "correct": false
+        },
+        {
+          "pair": 8,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x8",
+            "Locker933x8y0",
+            "Locker933x8y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x8\nThe assigned locker is Locker933x8y1.\nLocker933x8y0\nThe access code is 8.\nLocker933x8y1\nThe access code is 0.\nWhat is the access code for Depot933x8?\nThe access code is",
+          "gold": "0",
+          "foil": "8",
+          "gold_id": 15,
+          "foil_id": 23,
+          "prediction": "0",
+          "margin": 0.09589195251464844,
+          "correct": true
+        },
+        {
+          "pair": 9,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x9",
+            "Locker933x9y1",
+            "Locker933x9y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x9\nThe assigned locker is Locker933x9y1.\nLocker933x9y1\nThe access code is 6.\nLocker933x9y0\nThe access code is 2.\nWhat is the access code for Depot933x9?\nThe access code is",
+          "gold": "6",
+          "foil": "2",
+          "gold_id": 21,
+          "foil_id": 17,
+          "prediction": "2",
+          "margin": -0.1552257537841797,
+          "correct": false
+        },
+        {
+          "pair": 9,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x9",
+            "Locker933x9y1",
+            "Locker933x9y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x9\nThe assigned locker is Locker933x9y0.\nLocker933x9y1\nThe access code is 6.\nLocker933x9y0\nThe access code is 2.\nWhat is the access code for Depot933x9?\nThe access code is",
+          "gold": "2",
+          "foil": "6",
+          "gold_id": 17,
+          "foil_id": 21,
+          "prediction": "2",
+          "margin": 0.3282737731933594,
+          "correct": true
+        },
+        {
+          "pair": 10,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x10",
+            "Locker933x10y0",
+            "Locker933x10y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x10\nThe assigned locker is Locker933x10y0.\nLocker933x10y0\nThe access code is 8.\nLocker933x10y1\nThe access code is 6.\nWhat is the access code for Depot933x10?\nThe access code is",
+          "gold": "8",
+          "foil": "6",
+          "gold_id": 23,
+          "foil_id": 21,
+          "prediction": "8",
+          "margin": 0.4164085388183594,
+          "correct": true
+        },
+        {
+          "pair": 10,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x10",
+            "Locker933x10y0",
+            "Locker933x10y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x10\nThe assigned locker is Locker933x10y1.\nLocker933x10y0\nThe access code is 8.\nLocker933x10y1\nThe access code is 6.\nWhat is the access code for Depot933x10?\nThe access code is",
+          "gold": "6",
+          "foil": "8",
+          "gold_id": 21,
+          "foil_id": 23,
+          "prediction": "8",
+          "margin": -0.21447372436523438,
+          "correct": false
+        },
+        {
+          "pair": 11,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x11",
+            "Locker933x11y1",
+            "Locker933x11y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x11\nThe assigned locker is Locker933x11y1.\nLocker933x11y1\nThe access code is 2.\nLocker933x11y0\nThe access code is 9.\nWhat is the access code for Depot933x11?\nThe access code is",
+          "gold": "2",
+          "foil": "9",
+          "gold_id": 17,
+          "foil_id": 24,
+          "prediction": "9",
+          "margin": -0.8629722595214844,
+          "correct": false
+        },
+        {
+          "pair": 11,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x11",
+            "Locker933x11y1",
+            "Locker933x11y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x11\nThe assigned locker is Locker933x11y0.\nLocker933x11y1\nThe access code is 2.\nLocker933x11y0\nThe access code is 9.\nWhat is the access code for Depot933x11?\nThe access code is",
+          "gold": "9",
+          "foil": "2",
+          "gold_id": 24,
+          "foil_id": 17,
+          "prediction": "9",
+          "margin": 0.9659290313720703,
+          "correct": true
+        }
+      ],
+      "parameters": 415586176,
+      "mask_max_error": 1.9073486328125e-05,
+      "weight_bytes": 1662377056,
+      "reload_max_error": 0.0,
+      "methods": {
+        "conflict": {
+          "complete": 24,
+          "top1": 15,
+          "pairs": 3
+        }
+      }
+    },
+    "random": {
+      "top1": 8,
+      "forced": 12,
+      "pairs": 0,
+      "rows": [
+        {
+          "pair": 0,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x0",
+            "Locker933x0y0",
+            "Locker933x0y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x0\nThe assigned locker is Locker933x0y0.\nLocker933x0y0\nThe access code is 8.\nLocker933x0y1\nThe access code is 2.\nWhat is the access code for Depot933x0?\nThe access code is",
+          "gold": "8",
+          "foil": "2",
+          "gold_id": 23,
+          "foil_id": 17,
+          "prediction": "2",
+          "margin": -1.9721813201904297,
+          "correct": false
+        },
+        {
+          "pair": 0,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x0",
+            "Locker933x0y0",
+            "Locker933x0y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x0\nThe assigned locker is Locker933x0y1.\nLocker933x0y0\nThe access code is 8.\nLocker933x0y1\nThe access code is 2.\nWhat is the access code for Depot933x0?\nThe access code is",
+          "gold": "2",
+          "foil": "8",
+          "gold_id": 17,
+          "foil_id": 23,
+          "prediction": "2",
+          "margin": 2.181224822998047,
+          "correct": true
+        },
+        {
+          "pair": 1,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x1",
+            "Locker933x1y1",
+            "Locker933x1y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x1\nThe assigned locker is Locker933x1y1.\nLocker933x1y1\nThe access code is 9.\nLocker933x1y0\nThe access code is 8.\nWhat is the access code for Depot933x1?\nThe access code is",
+          "gold": "9",
+          "foil": "8",
+          "gold_id": 24,
+          "foil_id": 23,
+          "prediction": "9",
+          "margin": 1.1073436737060547,
+          "correct": true
+        },
+        {
+          "pair": 1,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x1",
+            "Locker933x1y1",
+            "Locker933x1y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x1\nThe assigned locker is Locker933x1y0.\nLocker933x1y1\nThe access code is 9.\nLocker933x1y0\nThe access code is 8.\nWhat is the access code for Depot933x1?\nThe access code is",
+          "gold": "8",
+          "foil": "9",
+          "gold_id": 23,
+          "foil_id": 24,
+          "prediction": "1",
+          "margin": -0.98760986328125,
+          "correct": false
+        },
+        {
+          "pair": 2,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x2",
+            "Locker933x2y0",
+            "Locker933x2y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x2\nThe assigned locker is Locker933x2y0.\nLocker933x2y0\nThe access code is 0.\nLocker933x2y1\nThe access code is 1.\nWhat is the access code for Depot933x2?\nThe access code is",
+          "gold": "0",
+          "foil": "1",
+          "gold_id": 15,
+          "foil_id": 16,
+          "prediction": "2",
+          "margin": -1.7149410247802734,
+          "correct": false
+        },
+        {
+          "pair": 2,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x2",
+            "Locker933x2y0",
+            "Locker933x2y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x2\nThe assigned locker is Locker933x2y1.\nLocker933x2y0\nThe access code is 0.\nLocker933x2y1\nThe access code is 1.\nWhat is the access code for Depot933x2?\nThe access code is",
+          "gold": "1",
+          "foil": "0",
+          "gold_id": 16,
+          "foil_id": 15,
+          "prediction": "1",
+          "margin": 1.9382152557373047,
+          "correct": true
+        },
+        {
+          "pair": 3,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x3",
+            "Locker933x3y1",
+            "Locker933x3y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x3\nThe assigned locker is Locker933x3y1.\nLocker933x3y1\nThe access code is 3.\nLocker933x3y0\nThe access code is 9.\nWhat is the access code for Depot933x3?\nThe access code is",
+          "gold": "3",
+          "foil": "9",
+          "gold_id": 18,
+          "foil_id": 24,
+          "prediction": "3",
+          "margin": 0.8645057678222656,
+          "correct": true
+        },
+        {
+          "pair": 3,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x3",
+            "Locker933x3y1",
+            "Locker933x3y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x3\nThe assigned locker is Locker933x3y0.\nLocker933x3y1\nThe access code is 3.\nLocker933x3y0\nThe access code is 9.\nWhat is the access code for Depot933x3?\nThe access code is",
+          "gold": "9",
+          "foil": "3",
+          "gold_id": 24,
+          "foil_id": 18,
+          "prediction": "3",
+          "margin": -0.8330955505371094,
+          "correct": false
+        },
+        {
+          "pair": 4,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x4",
+            "Locker933x4y0",
+            "Locker933x4y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x4\nThe assigned locker is Locker933x4y0.\nLocker933x4y0\nThe access code is 2.\nLocker933x4y1\nThe access code is 5.\nWhat is the access code for Depot933x4?\nThe access code is",
+          "gold": "2",
+          "foil": "5",
+          "gold_id": 17,
+          "foil_id": 20,
+          "prediction": "5",
+          "margin": -1.0508594512939453,
+          "correct": false
+        },
+        {
+          "pair": 4,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x4",
+            "Locker933x4y0",
+            "Locker933x4y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x4\nThe assigned locker is Locker933x4y1.\nLocker933x4y0\nThe access code is 2.\nLocker933x4y1\nThe access code is 5.\nWhat is the access code for Depot933x4?\nThe access code is",
+          "gold": "5",
+          "foil": "2",
+          "gold_id": 20,
+          "foil_id": 17,
+          "prediction": "5",
+          "margin": 0.8087158203125,
+          "correct": true
+        },
+        {
+          "pair": 5,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x5",
+            "Locker933x5y1",
+            "Locker933x5y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x5\nThe assigned locker is Locker933x5y1.\nLocker933x5y1\nThe access code is 1.\nLocker933x5y0\nThe access code is 5.\nWhat is the access code for Depot933x5?\nThe access code is",
+          "gold": "1",
+          "foil": "5",
+          "gold_id": 16,
+          "foil_id": 20,
+          "prediction": "5",
+          "margin": -2.0011119842529297,
+          "correct": false
+        },
+        {
+          "pair": 5,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x5",
+            "Locker933x5y1",
+            "Locker933x5y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x5\nThe assigned locker is Locker933x5y0.\nLocker933x5y1\nThe access code is 1.\nLocker933x5y0\nThe access code is 5.\nWhat is the access code for Depot933x5?\nThe access code is",
+          "gold": "5",
+          "foil": "1",
+          "gold_id": 20,
+          "foil_id": 16,
+          "prediction": "5",
+          "margin": 2.616302490234375,
+          "correct": true
+        },
+        {
+          "pair": 6,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x6",
+            "Locker933x6y0",
+            "Locker933x6y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x6\nThe assigned locker is Locker933x6y0.\nLocker933x6y0\nThe access code is 0.\nLocker933x6y1\nThe access code is 8.\nWhat is the access code for Depot933x6?\nThe access code is",
+          "gold": "0",
+          "foil": "8",
+          "gold_id": 15,
+          "foil_id": 23,
+          "prediction": "9",
+          "margin": -1.3072395324707031,
+          "correct": false
+        },
+        {
+          "pair": 6,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x6",
+            "Locker933x6y0",
+            "Locker933x6y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x6\nThe assigned locker is Locker933x6y1.\nLocker933x6y0\nThe access code is 0.\nLocker933x6y1\nThe access code is 8.\nWhat is the access code for Depot933x6?\nThe access code is",
+          "gold": "8",
+          "foil": "0",
+          "gold_id": 23,
+          "foil_id": 15,
+          "prediction": "9",
+          "margin": 1.5316886901855469,
+          "correct": false
+        },
+        {
+          "pair": 7,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x7",
+            "Locker933x7y1",
+            "Locker933x7y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x7\nThe assigned locker is Locker933x7y1.\nLocker933x7y1\nThe access code is 0.\nLocker933x7y0\nThe access code is 6.\nWhat is the access code for Depot933x7?\nThe access code is",
+          "gold": "0",
+          "foil": "6",
+          "gold_id": 15,
+          "foil_id": 21,
+          "prediction": "6",
+          "margin": -2.942441940307617,
+          "correct": false
+        },
+        {
+          "pair": 7,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x7",
+            "Locker933x7y1",
+            "Locker933x7y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x7\nThe assigned locker is Locker933x7y0.\nLocker933x7y1\nThe access code is 0.\nLocker933x7y0\nThe access code is 6.\nWhat is the access code for Depot933x7?\nThe access code is",
+          "gold": "6",
+          "foil": "0",
+          "gold_id": 21,
+          "foil_id": 15,
+          "prediction": "6",
+          "margin": 3.5370044708251953,
+          "correct": true
+        },
+        {
+          "pair": 8,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x8",
+            "Locker933x8y0",
+            "Locker933x8y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x8\nThe assigned locker is Locker933x8y0.\nLocker933x8y0\nThe access code is 8.\nLocker933x8y1\nThe access code is 0.\nWhat is the access code for Depot933x8?\nThe access code is",
+          "gold": "8",
+          "foil": "0",
+          "gold_id": 23,
+          "foil_id": 15,
+          "prediction": "9",
+          "margin": 2.8844900131225586,
+          "correct": false
+        },
+        {
+          "pair": 8,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x8",
+            "Locker933x8y0",
+            "Locker933x8y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x8\nThe assigned locker is Locker933x8y1.\nLocker933x8y0\nThe access code is 8.\nLocker933x8y1\nThe access code is 0.\nWhat is the access code for Depot933x8?\nThe access code is",
+          "gold": "0",
+          "foil": "8",
+          "gold_id": 15,
+          "foil_id": 23,
+          "prediction": "9",
+          "margin": -2.7492523193359375,
+          "correct": false
+        },
+        {
+          "pair": 9,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x9",
+            "Locker933x9y1",
+            "Locker933x9y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x9\nThe assigned locker is Locker933x9y1.\nLocker933x9y1\nThe access code is 6.\nLocker933x9y0\nThe access code is 2.\nWhat is the access code for Depot933x9?\nThe access code is",
+          "gold": "6",
+          "foil": "2",
+          "gold_id": 21,
+          "foil_id": 17,
+          "prediction": "2",
+          "margin": -1.1201295852661133,
+          "correct": false
+        },
+        {
+          "pair": 9,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x9",
+            "Locker933x9y1",
+            "Locker933x9y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x9\nThe assigned locker is Locker933x9y0.\nLocker933x9y1\nThe access code is 6.\nLocker933x9y0\nThe access code is 2.\nWhat is the access code for Depot933x9?\nThe access code is",
+          "gold": "2",
+          "foil": "6",
+          "gold_id": 17,
+          "foil_id": 21,
+          "prediction": "2",
+          "margin": 1.0835905075073242,
+          "correct": true
+        },
+        {
+          "pair": 10,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x10",
+            "Locker933x10y0",
+            "Locker933x10y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x10\nThe assigned locker is Locker933x10y0.\nLocker933x10y0\nThe access code is 8.\nLocker933x10y1\nThe access code is 6.\nWhat is the access code for Depot933x10?\nThe access code is",
+          "gold": "8",
+          "foil": "6",
+          "gold_id": 23,
+          "foil_id": 21,
+          "prediction": "1",
+          "margin": -0.32927703857421875,
+          "correct": false
+        },
+        {
+          "pair": 10,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x10",
+            "Locker933x10y0",
+            "Locker933x10y1"
+          ],
+          "complete": true,
+          "prompt": "Depot933x10\nThe assigned locker is Locker933x10y1.\nLocker933x10y0\nThe access code is 8.\nLocker933x10y1\nThe access code is 6.\nWhat is the access code for Depot933x10?\nThe access code is",
+          "gold": "6",
+          "foil": "8",
+          "gold_id": 21,
+          "foil_id": 23,
+          "prediction": "1",
+          "margin": 0.49835777282714844,
+          "correct": false
+        },
+        {
+          "pair": 11,
+          "version": 0,
+          "method": "conflict",
+          "titles": [
+            "Depot933x11",
+            "Locker933x11y1",
+            "Locker933x11y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x11\nThe assigned locker is Locker933x11y1.\nLocker933x11y1\nThe access code is 2.\nLocker933x11y0\nThe access code is 9.\nWhat is the access code for Depot933x11?\nThe access code is",
+          "gold": "2",
+          "foil": "9",
+          "gold_id": 17,
+          "foil_id": 24,
+          "prediction": "1",
+          "margin": -0.14992523193359375,
+          "correct": false
+        },
+        {
+          "pair": 11,
+          "version": 1,
+          "method": "conflict",
+          "titles": [
+            "Depot933x11",
+            "Locker933x11y1",
+            "Locker933x11y0"
+          ],
+          "complete": true,
+          "prompt": "Depot933x11\nThe assigned locker is Locker933x11y0.\nLocker933x11y1\nThe access code is 2.\nLocker933x11y0\nThe access code is 9.\nWhat is the access code for Depot933x11?\nThe access code is",
+          "gold": "9",
+          "foil": "2",
+          "gold_id": 24,
+          "foil_id": 17,
+          "prediction": "1",
+          "margin": 0.2227191925048828,
+          "correct": false
+        }
+      ],
+      "parameters": 415586176,
+      "mask_max_error": 3.123283386230469e-05,
+      "weight_bytes": 1662377056,
+      "reload_max_error": 0.0,
+      "methods": {
+        "conflict": {
+          "complete": 24,
+          "top1": 8,
+          "pairs": 0
+        }
+      }
+    }
+  },
+  "width": 4864,
+  "retained": 3648
+}

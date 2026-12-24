@@ -1,0 +1,75 @@
+# Core + Memory · experiment tracker
+
+**Start here on resume.** Work in the Cale fork on `codex/reasoning-memory-frontier`, inside `research/reasoning_memory_frontier`. Read this file and [the scientific protocol](PROTOCOL.md). Run `python check.py` before changing anything. Use the next unfinished row in dependency order. Update this table, the evidence links and the next action after each run. Push only to remote `fork`. The remote `origin` belongs to ParkingSoman.
+
+## Objective
+
+Find the cheapest combination of a physically smaller reader and searchable memory that can answer questions across records and switch its answer correctly when a record changes. Compare against the best native small reader with the same memory, standard pruning with the same memory and a quantized larger reader. Release a model only after showing a measured advantage on an independent niche. The [original proposal](PROTOCOL.md) describes the experiments, alternatives, literature and reporting requirements.
+
+## Run order
+
+Windows are estimates of active work after dependencies clear. The evidence gates decide when to advance. No external jobs are scheduled by this document.
+
+| ID | Window | State | Task and exit criterion |
+|---|---|---|---|
+| P0 | Day 1 | DONE | Slice and reload Qwen2.5-0.5B. [48 prompts](pilot.json) verify two physical cuts. |
+| S0 | Day 1 | DONE | [MuSiQue reranking](rerank.json) on SGF's archived candidates. Keep current graph classifier. |
+| J0 | Day 1 | DONE | [Live SGF](combined.json) and [two-code control](conflict.json) on 192 documents. Same evidence across all readers. |
+| S1 | Days 1–2 | DONE | Verified 120 development IDs × 2 methods. Ordered content SHA256 `2bd3e18d445d37b068df8e6f2a735be1197ccc051b5d89acfe55e35ca1711e09`. |
+| P1 | Days 2–3 | READY | Establish parent competency on novel conflicting records, missing evidence and distractors. Promote a capable 1.5–3B dense parent to calibration. |
+| S2 | Days 2–4 | READY | Compare sequential acquisition and linked binary addresses against linked, BM25 and direct asymmetric fusion at fixed reads and final tokens. |
+| P2 | Days 3–5 | WAIT P1 | Compare memory-conditioned selection against energy, general activation, magnitude, random and reverse at identical widths. |
+| J1 | Days 5–7 | WAIT S2,P2 | Cross frozen readers and retrievers. Select one candidate and primary endpoint on development. |
+| J2 | Week 2 | WAIT J1 | Replicate on 7–8B and independently test SQL. Freeze baselines, precision, runtime and held-out cohort. |
+| F1 | Week 3+ | WAIT J2 | Run sealed evaluation once, report paired uncertainty, release recipes, example failures and measured frontier. |
+| M1 | Optional | HOLD | 30B MoE or recovery training after dense evidence and a separate compute budget. |
+
+## Decisions from the first runs
+
+**Next action** Run the verification commands below. Then implement P1 on Kaggle with Qwen2.5-1.5B-Instruct, escalating to 3B if needed. Keep both codes visible. Use 100 worlds per family, paired correct as the primary measure and original accuracy, edited accuracy and identical-answer rate as diagnostics. Fix one prompt on separate development examples. Generate new worlds with disjoint identifiers for calibration. Continue only after the competency gate. Test the chosen parent on the S1 evidence bundle with greedy short free answers and score offline. Do not repeat the 0.5B easy task as a quality benchmark.
+
+| Both versions correct | Parent | Energy pruning | Random pruning |
+|---|---:|---:|---:|
+| Linked retrieval | 12/12 | 12/12 | 7/12 |
+| BM25 | 0/12 | 0/12 | 0/12 |
+| Oracle supplied records | 12/12 | 12/12 | 7/12 |
+| Oracle with both alternatives visible | 0/12 | 3/12 | 0/12 |
+
+Linked retrieval and oracle supplied the same two records here. The SGF title links effectively resolved the join. BM25 had zero complete evidence sets. With both codes present in fixed order, only the assignment changes. Three improved pairs are exploratory (two-sided exact paired sign test p=0.25). This is a single-seed next-digit pilot. Energy calibration used the independent box task. No causal selector or native-size comparison has run yet.
+
+- P0 used CPU FP32, PyTorch 2.6.0 and Transformers 4.49.0. Removing 25% of intermediate channels reduced total parameters from 494,032,768 to 415,586,176 (15.9%). The parent got 25/48 next digits right and both sides of 4/24 pairs. Energy selected channels got 16/48, random got 5/48, both got zero complete pairs. Mask versus slice max logit error was below 0.00006 on two prompts, with zero reload difference. These probes test a selection change with two possible answers visible. The parent is too weak here to interpret failure as loss of reasoning. Checkpoints were temporary.
+- S0 trained two alternative XGBoost objectives on questions 0–399 and compared on 400–799. At six passages, the existing classifier got 90/400 complete, pairwise 91 (2 wins, 1 loss, paired 95% interval −0.5 to +1.25 pp), NDCG 90 (3 wins, 3 losses). At four passages they got 75, 79 and 74. Stop tuning ranker objectives on these rows. Repeated inspection makes this development data.
+- Existing SGF binary fusion recovered every support on 175/400 at 64 and 85/400 at six. The 3-hop subset fell from 48/134 to 10/134. The 4-hop subset had only 7/70 at 64 and zero at six. Prioritize selection for 3-hop and new candidate discovery for 4-hop. The 16× storage saving applies to embedding payload only. Count the text store, lexical index, encoder and reader separately.
+
+## SGF coordination and next implementation
+
+SGF source at first run was PranavUttarkar/SemanticGravityFieldsImplementation commit `dcdd5e4`. Coordination sent to the existing SGF research chat on Dec 23. Check its latest results before launching jobs. SGF owns planning, propagation and Kaggle jobs already queued there. This fork owns matched reader comparisons and integration. Use read-only SGF inputs and new output paths. Checkpoint code, environment, corpus and weight hashes per run.
+
+1. S1 first inspects `git -C $sgf log -5 --oneline`, `MUSIQUE.md`, and `results/musique*`. The earlier plan assigned 800–919 to reader evaluation and 920–1119 to planning. Treat 0–1119 as development. Reconcile later usage before reserving anything. Collect fresh independent examples if fewer than 1,000 unused eligible cases remain. Never pool across different protocols to reach sample size.
+2. SGF's SHARED_EVAL.md reserves 1120 onward until joint freeze. Its export_evidence.py produces 800–919 linked and graph excerpts (four passages capped at 180 Gemma tokens each). Use evidence.load_bundle for reader inputs and a separate scoring process for references. Keep question IDs, ordered hashes, timing and truncation metadata. Compare complete evidence before and after truncation. Preserve the 4,194,292-token mixed-corpus label. SGF jobs 52 and 53 finished. Learned planning improved complete support 42→50/200 but cost 667 vs 40 ms and gained one exact answer. Keep it as an ablation. Graph and asymmetric fusion each got 11/120 exact answers on Gemma. Check version 54 propagation status before launching another job.
+3. S2 tests SGF's `musique_propagate.py` and `musique_plan.py` outputs. Tune on 0–399 only. Compare 3/6 passages under 512/1024-token caps and at most four searches. Include encoder, planner and intermediate reader costs. Use unmodified direct fusion and the trained graph as controls. Require a ≥3 pp development gain in complete support at six without a latency regression, or a measured cost reduction at equivalent quality. Otherwise retain the simplest competitive arm. Annotated planning and gold supports are diagnostic only. Pause wells, generic gates and synthetic length scaling.
+4. P1 uses 100 new worlds per development family. Include changed bridge, irrelevant edit, absent support and shuffled order with both alternatives visible. Require ≥70% correct paired edits with oracle evidence and ≥80% unchanged-answer accuracy before attributing damage to pruning. If below threshold, check formatting and move up a model size. Never optimize on the final cohort.
+5. P2 uses 64-channel tiles, same layer quotas, and 10/25/40% channel cuts initially. Screen on activation energy then intervene on shortlisted tiles and matched random tiles. Use separate calibration families for factual recall, original evidence, substituted evidence, novel rules and ordinary instructions. For each tile compute mean drop in gold versus foil margin per family divided by intact calibration margin standard deviation floored at 0.1. Start with max positive protected harm minus λ times positive closed-book damage restored by correct evidence. Restoration equals max(0, closed damage − supplied damage). Drop lowest scores. Sweep λ in {0, 0.25, 1} on development only. Check joint ablation every 5% and stop a cut on collapse. Include energy matched for calibration tokens. Preserve a zero-training track. A later equal-token recovery arm is a separate experiment.
+6. J1 first compares parent, energy, proposed and two native peers with oracle, BM25 and best SGF evidence. Require improvement over energy on fresh development edits across three calibration seeds before scaling. If retrieval improves every reader equally, report a retrieval gain. If a native small model wins, keep it as the deployment baseline. Quantized parent and strong dense retrieval are mandatory before any public frontier claim.
+7. J2 tests SQLite execution on unseen databases with identical schema/example budgets, multiple database instances where feasible and read-only execution. Follow official Spider or BIRD scoring for public claims. Keep code tracing, long-term memory and math as later independent replication niches. Promote only one preregistered primary claim. F1 applies the exact thresholds in PROTOCOL.md, logs all arms and publishes failures.
+
+## Resource sweep
+
+Cross actual retained parameter fractions near 100/85/70/55/40% with no retrieval and index caps of 10/100/1000 MB where feasible. Keep corpus and question distribution fixed. Record infeasible cells. Hardware-aligned MLP cuts cannot always hit target sizes. Start with three points around the best development configuration. Compare accuracy at equal total storage, peak VRAM, host RAM and p95 latency separately. Include ingestion amortization and active MoE compute. Prefer Kaggle for screening and TAMU for promotion. Measure 100 queries before projecting GPU-hours. Paid rental needs a cost decision.
+
+## Reproduction from this directory
+
+PowerShell, using the local sibling SGF checkout with its cached graph data and seed/linked weights. The pilot expects Transformers 4.49.0 and a local Qwen2.5-0.5B-Instruct checkpoint in the parent workspace. Use fresh filenames.
+
+```powershell
+$sgf = (Resolve-Path '../../../../IMplement Semantic gravity fields').Path
+python check.py
+python evidence.py $sgf
+python rerank.py $sgf --out repeat-rerank.json
+python pilot.py --out repeat-pilot.json
+python pilot.py --sgf $sgf --pairs 12 --out repeat-combined.json
+python pilot.py --sgf $sgf --pairs 12 --conflict-only --out repeat-conflict.json
+```
+
+Use `--model` to point to another Qwen2 checkpoint. Local probes use a single next digit, no generation loop. The full evaluation requires free responses, correct evidence citations, response lengths, unanswerable cases and paired source-cluster intervals. Never use forced choices for headline accuracy.
+
