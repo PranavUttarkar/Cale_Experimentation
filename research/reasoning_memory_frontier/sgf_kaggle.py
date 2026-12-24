@@ -15,7 +15,7 @@ def main():
     assert torch.cuda.is_available()
     inputs = Path('/kaggle/input')
     masks = list(inputs.rglob('study-Qwen2.5-3B-Instruct-541-format.json'))
-    bundles = list(inputs.rglob('sgf-reader-input.zip'))
+    bundles = list(inputs.rglob('sgf-reader-input.zip')) + list(Path('/tmp').glob('sgf-reader-input.zip'))
     assert len(masks) == len(bundles) == 1, (masks, bundles)
     result = json.loads(masks[0].read_text())
     assert result['arms']['energy-1152']['removed_per_layer'] == 1152
