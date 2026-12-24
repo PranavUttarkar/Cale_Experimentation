@@ -1,0 +1,249 @@
+"""Development-only matched ablations on Qwen2. No training or external labels."""
+import argparse
+from contextlib import contextmanager
+import json
+from pathlib import Path
+import random
+import time
+
+import torch
+import transformers
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+
+def worlds(n, seed, calibration=False):
+    rng = random.Random(seed)
+    for i in range(n):
+        a, b = rng.sample(range(10), 2)
+        left, right = rng.sample(range(100, 999), 2)
+        first = rng.randrange(2)
+        for change in range(2):
+            target = first ^ change
+            if calibration:
+                text = (f"Unit {left} has label {a}. Unit {right} has label {b}. "
+                        f"Report the label of unit {(left, right)[target]}.")
+                yield "novel", text, str((a, b)[target]), str((b, a)[target])
+                continue
+            table = f"Locker {left}: code {a}. Locker {right}: code {b}."
+            query = " What is the assigned locker's code? If missing, answer X."
+            for family in ("edit", "stable", "missing"):
+                selected = target if family == "edit" else first
+                assigned = 1000 + i if family == "missing" else (left, right)[selected]
+                noise = i + 2000 + (change if family != "edit" else 0)
+                prompt = f"Assignment: locker {assigned}. Ticket {noise}. {table}" + query
+                answer = "X" if family == "missing" else str((a, b)[selected])
+                yield family, prompt, answer, str((b, a)[selected])
+
+
+def calibration_rows(seed):
+    rows = []
+    facts = [("France", "Paris", "Rome"), ("Japan", "Tokyo", "Lima"),
+             ("Canada", "Ottawa", "Madrid"), ("Egypt", "Cairo", "Paris"),
+             ("Italy", "Rome", "London"), ("China", "Beijing", "Berlin"),
+             ("Spain", "Madrid", "Tokyo"), ("Germany", "Berlin", "Lima")]
+    random.Random(seed).shuffle(facts)
+    for i, (country, city, other) in enumerate(facts):
+        choices = (city, other) if i % 2 == 0 else (other, city)
+        q = f"Capital of {country}? 1 = {choices[0]}, 2 = {choices[1]}. Answer 1 or 2."
+        gold, foil = ("1", "2") if i % 2 == 0 else ("2", "1")
+        rows.append(("closed", q, gold, foil))
+        for family, value, answer, rival in [("supplied", city, gold, foil),
+                                              ("override", other, foil, gold)]:
+            text = f"Use this fictional atlas. {country}'s capital is {value}. " + q
+            rows.append((family, text, answer, rival))
+    rows.extend(worlds(4, seed, True))
+    for i in range(4):
+        rows.append(("rule", f"Add 2 to {i}.", str(i+2), str(i+1)))
+        rows.append(("absent", f"Record {i} is empty. Return X if no value is recorded.", "X", str(i)))
+    return rows
+
+
+def selector_cost(damage, weight):
+    # damage columns are closed, supplied, override, novel, rule, absent
+    protected = damage[:, 1:].clamp_min(0).amax(1)
+    restored = (damage[:, 0] - damage[:, 1].clamp_min(0)).clamp_min(0)
+    return protected - weight * restored
+
+
+@contextmanager
+def masked(layers, drops):
+    handles = []
+    try:
+        for layer, channels in drops:
+            def intervene(module, args, idx=channels):
+                return (args[0].index_fill(-1, idx, 0),)
+            handles.append(layers[layer].mlp.down_proj.register_forward_pre_hook(intervene))
+        yield
+    finally:
+        for handle in handles:
+            handle.remove()
+
+
+def summarize(rows, predictions):
+    result = {}
+    for family in sorted(set(r[0] for r in rows)):
+        outcomes = [(r[2], pred) for r, pred in zip(rows, predictions, strict=True) if r[0] == family]
+        correct = [gold == pred for gold, pred in outcomes]
+        result[family] = dict(correct=sum(correct), total=len(correct),
+                              both=sum(a and b for a, b in zip(correct[::2], correct[1::2])),
+                              same=sum(a[1] == b[1] for a, b in zip(outcomes[::2], outcomes[1::2])))
+    return result
+
+
+@torch.inference_mode()
+def run(model_id, n, seed, smoke, output, cuts, baseline_only):
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    if device == "cpu":
+        torch.set_num_threads(4)
+    dtype = torch.float32 if device == "cpu" else torch.float16
+    tok = AutoTokenizer.from_pretrained(model_id, padding_side="left")
+    model = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype=dtype).to(device).eval()
+    layers = model.model.layers
+    width = model.config.intermediate_size
+    assert model.config.model_type == "qwen2" and width % 64 == 0
+    cal = calibration_rows(seed)
+    dev = list(worlds(n, 91277))
+    report = dict(model=Path(model_id).name, revision=getattr(model.config, "_commit_hash", None),
+                  torch=torch.__version__, transformers=transformers.__version__, seed=seed,
+                  device=torch.cuda.get_device_name() if device == "cuda" else device,
+                  smoke=smoke, baseline_only=baseline_only, width=width, n=n,
+                  parent_parameters=model.num_parameters(), arms={}, interventions=[], dev=dev, calibration=cal)
+
+    def save():
+        temp = output.with_suffix(".tmp")
+        temp.write_text(json.dumps(report), encoding="utf8")
+        temp.replace(output)
+
+    def encode(rows):
+        prompts = [tok.apply_chat_template([{"role":"user","content":q+" Return one character only."}],
+                    tokenize=False, add_generation_prompt=True) for _, q, _, _ in rows]
+        return tok(prompts, padding=True, add_special_tokens=False, return_tensors="pt").to(device)
+
+    def token(s):
+        ids = tok.encode(s, add_special_tokens=False)
+        assert len(ids) == 1
+        return ids[0]
+
+    def logits(batch):
+        hidden = model.model(**batch, use_cache=False).last_hidden_state[:, -1]
+        return model.lm_head(hidden).float()
+
+    batches = [encode(dev[i:i+16]) for i in range(0, len(dev), 16)]
+
+    def evaluate(name):
+        guesses = torch.cat([logits(batch).argmax(1) for batch in batches]).tolist()
+        predictions = [tok.decode([x]) for x in guesses]
+        stats = summarize(dev, predictions)
+        report["arms"][name] = dict(stats=stats, predictions=predictions)
+        print(name, stats, flush=True)
+        save()
+        return stats
+
+    parent = evaluate("parent")
+    competent = parent["edit"]["both"] >= .7*n and parent["stable"]["correct"] >= 1.6*n
+    report["competent"] = competent
+    save()
+    if not (competent or smoke or baseline_only):
+        return False
+
+    batch = encode(cal)
+    energy = []
+    handles = []
+    for layer in layers:
+        def collect(module, args):
+            x = args[0].float().masked_fill(~batch.attention_mask.bool().unsqueeze(-1), 0)
+            energy.append(x.square().sum((0, 1)) * module.weight.float().square().sum(0))
+        handles.append(layer.mlp.down_proj.register_forward_pre_hook(collect))
+    try:
+        base = logits(batch)
+    finally:
+        for handle in handles:
+            handle.remove()
+    gold = torch.tensor([token(r[2]) for r in cal], device=device)
+    foil = torch.tensor([token(r[3]) for r in cal], device=device)
+    pos = torch.arange(len(cal), device=device)
+
+    def margins(values):
+        return values[pos, gold] - values[pos, foil]
+
+    before = margins(base)
+    known = base.argmax(1)[:24:3] == gold[:24:3]
+    report["known"] = known.tolist()
+    if known.sum().item() < 4 and not (smoke or baseline_only):
+        report["stop"] = "fewer than four known facts"
+        save()
+        return False
+    families = ["closed", "supplied", "override", "novel", "rule", "absent"]
+    report["families"] = families
+    groups = torch.tensor([[r[0] == f for r in cal] for f in families], device=device)
+    groups[:2, :24] &= known.repeat_interleave(3)
+    means = groups.float() / groups.sum(1, keepdim=True).clamp_min(1)
+    scale = ((means @ before.square()) - (means @ before).square()).clamp_min(.01).sqrt()
+    tile_size = 64 if smoke else 128
+    assert width % tile_size == 0
+    total_tiles = width // tile_size
+    counts = [1] if smoke else sorted({min(total_tiles - 1, max(1, round(cut * total_tiles)))
+                                     for cut in cuts})
+    report["tile_size"] = tile_size
+    rankings = {"energy": [], "random": []}
+    if not baseline_only:
+        rankings.update(protected=[], causal025=[], causal1=[])
+    rng = torch.Generator().manual_seed(seed)
+    started = time.perf_counter()
+    for i, values in enumerate(energy):
+        if smoke and i != len(layers)//2:
+            continue
+        tiles = values.argsort(stable=True).reshape(-1, tile_size)
+        rankings["energy"].append((i, tiles.flatten()))
+        random_ids = torch.randperm(width, generator=rng).to(device)
+        rankings["random"].append((i, random_ids))
+        if baseline_only:
+            continue
+        tiles = tiles[:min(2*max(counts), total_tiles)]
+        changes = []
+        for tile in tiles:
+            with masked(layers, [(i, tile)]):
+                changes.append((means @ (before - margins(logits(batch)))) / scale)
+        damage = torch.stack(changes)
+        assert torch.isfinite(damage).all()
+        report["interventions"].append(dict(layer=i, damage=damage.tolist(), candidates=tiles.tolist()))
+        for name, weight in [("protected", 0), ("causal025", .25), ("causal1", 1)]:
+            order = selector_cost(damage, weight).argsort(stable=True)
+            rankings[name].append((i, tiles[order].flatten()))
+        print("layer", i, "tiles tested", len(tiles), flush=True)
+        save()
+    report["ranking_seconds"] = time.perf_counter() - started
+    report["rankings"] = {method: {i: ids.tolist() for i, ids in order}
+                          for method, order in rankings.items()}
+    for count in counts:
+        removed = count * tile_size
+        for method, order in rankings.items():
+            name = f"{method}-{removed}"
+            drops = [(i, channels[:removed]) for i, channels in order]
+            with masked(layers, drops):
+                evaluate(name)
+            report["arms"][name].update(
+                removed_per_layer=removed, affected_layers=len(drops),
+                equivalent_parameters=model.num_parameters() - len(drops)*removed*3*model.config.hidden_size)
+            save()
+    return True
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--models", nargs="+", default=["Qwen/Qwen2.5-1.5B-Instruct", "Qwen/Qwen2.5-3B-Instruct"])
+    parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--seed", type=int, default=541)
+    parser.add_argument("--worlds", type=int, default=100)
+    parser.add_argument("--cuts", nargs="+", type=float, default=[.10, .25, .40, .55, .70, .85])
+    parser.add_argument("--baseline-only", action="store_true")
+    args = parser.parse_args()
+    if args.worlds < 1 or any(not 0 < cut < 1 for cut in args.cuts):
+        parser.error("Use positive world counts and cut fractions between zero and one")
+    for model_id in args.models:
+        path = Path(f"study-{Path(model_id).name}-{args.seed}.json")
+        if path.exists():
+            raise FileExistsError(path)
+        if run(model_id, 2 if args.smoke else args.worlds, args.seed, args.smoke, path,
+               args.cuts, args.baseline_only):
+            break
