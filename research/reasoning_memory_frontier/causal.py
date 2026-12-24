@@ -62,6 +62,17 @@ def calibration_rows(seed):
     return rows
 
 
+def calibration_rows_v2(seed):
+    """Add independent, matched-ID evidence and missing-record calibration worlds."""
+    rows = calibration_rows(seed)
+    for family, prompt, gold, foil in worlds(12, seed + 100000, matched_ids=True):
+        if family == "edit":
+            rows.append(("novel", prompt, gold, foil))
+        elif family == "missing":
+            rows.append(("absent", prompt, gold, foil))
+    return rows
+
+
 def selector_cost(damage, weight):
     # damage columns are closed, supplied, override, novel, rule, absent
     protected = damage[:, 1:].clamp_min(0).amax(1)
@@ -96,28 +107,34 @@ def summarize(rows, predictions):
 
 @torch.inference_mode()
 def run(model_id, n, seed, smoke, output, cuts, baseline_only, format_check, matched_ids=False,
-        replay=None):
+        replay=None, calibration_v2=False, eval_seed_override=None, model_revision=None):
     device = "cuda" if torch.cuda.is_available() else "cpu"
     if device == "cpu":
         torch.set_num_threads(4)
     dtype = torch.float32 if device == "cpu" else torch.float16
-    revision = replay.get("revision") if replay else None
+    revision = replay.get("revision") if replay else model_revision
     tok = AutoTokenizer.from_pretrained(model_id, revision=revision, padding_side="left")
     model = AutoModelForCausalLM.from_pretrained(model_id, revision=revision,
                                                torch_dtype=dtype).to(device).eval()
     layers = model.model.layers
     width = model.config.intermediate_size
     assert model.config.model_type == "qwen2" and width % 64 == 0
-    cal = calibration_rows(seed)
-    eval_seed = 91279 if matched_ids else (91278 if format_check else 91277)
+    cal = calibration_rows_v2(seed) if calibration_v2 else calibration_rows(seed)
+    eval_seed = eval_seed_override if eval_seed_override is not None else (
+        91279 if matched_ids else (91278 if format_check else 91277))
+    if calibration_v2 and eval_seed == seed + 100000:
+        raise ValueError("Calibration and evaluation world seeds must differ")
+    if format_check and (eval_seed == 71301 or calibration_v2 and seed + 100000 == 71301):
+        raise ValueError("Format-selection worlds must differ from calibration and evaluation")
     dev = list(worlds(n, eval_seed, matched_ids=matched_ids))
     report = dict(model=Path(model_id).name, model_id=model_id,
-                  revision=getattr(model.config, "_commit_hash", None),
+                  revision=revision or getattr(model.config, "_commit_hash", None),
                   torch=torch.__version__, transformers=transformers.__version__, seed=seed,
                   device=torch.cuda.get_device_name() if device == "cuda" else device,
                   smoke=smoke, baseline_only=baseline_only, width=width, n=n,
                   parent_parameters=model.num_parameters(), arms={}, interventions=[], dev=dev,
-                  calibration=cal, eval_seed=eval_seed, matched_ids=matched_ids)
+                  calibration=cal, eval_seed=eval_seed, matched_ids=matched_ids,
+                  calibration_version=2 if calibration_v2 else 1)
 
     def save():
         temp = output.with_suffix(".tmp")
@@ -135,7 +152,8 @@ def run(model_id, n, seed, smoke, output, cuts, baseline_only, format_check, mat
             if style == "plain":
                 prompt = content + "\nAnswer:\n"
             else:
-                if style == "examples" and family in {"edit", "stable", "missing"}:
+                if style == "examples" and (family in {"edit", "stable", "missing"} or
+                                            calibration_v2 and family in {"novel", "absent"}):
                     content = examples + content
                 prompt = tok.apply_chat_template([{"role": "user", "content": content}],
                                                   tokenize=False, add_generation_prompt=True)
@@ -307,6 +325,7 @@ def run(model_id, n, seed, smoke, output, cuts, baseline_only, format_check, mat
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--models", nargs="+", default=["Qwen/Qwen2.5-1.5B-Instruct", "Qwen/Qwen2.5-3B-Instruct"])
+    parser.add_argument("--model-revision", help="Pin the model and tokenizer Hub revision")
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--seed", type=int, default=541)
     parser.add_argument("--worlds", type=int, default=100)
@@ -315,12 +334,16 @@ if __name__ == "__main__":
     parser.add_argument("--format-check", action="store_true")
     parser.add_argument("--matched-ids", action="store_true",
                         help="Use the same ID distribution for present and absent records")
+    parser.add_argument("--calibration-v2", action="store_true",
+                        help="Add matched-ID open-book and missing-evidence calibration worlds")
+    parser.add_argument("--eval-seed", type=int, help="Use fresh development worlds")
     parser.add_argument("--replay", type=Path, help="Score the frozen masks of a completed sweep")
     args = parser.parse_args()
     if args.worlds < 1 or any(not 0 < cut < 1 for cut in args.cuts):
         parser.error("Use positive world counts and cut fractions between zero and one")
     replay = json.loads(args.replay.read_text(encoding="utf8")) if args.replay else None
-    if replay and (args.smoke or args.baseline_only or not args.matched_ids or not args.format_check):
+    if replay and (args.smoke or args.baseline_only or args.calibration_v2 or args.model_revision or
+                   not args.matched_ids or not args.format_check):
         parser.error("Replay requires --matched-ids and --format-check with full evaluation")
     if replay and (not replay.get("competent") or "rankings" not in replay or len(replay["arms"]) < 2):
         parser.error("Replay requires a competent source run with evaluated masks")
@@ -329,9 +352,14 @@ if __name__ == "__main__":
         suffix = "-format" if args.format_check else ""
         if args.matched_ids:
             suffix += "-matched"
+        if args.calibration_v2:
+            suffix += "-calv2"
+        if args.eval_seed is not None:
+            suffix += f"-eval{args.eval_seed}"
         path = Path(f"study-{Path(model_id).name}-{args.seed}{suffix}.json")
         if path.exists():
             raise FileExistsError(path)
         if run(model_id, 2 if args.smoke else args.worlds, args.seed, args.smoke, path,
-               args.cuts, args.baseline_only, args.format_check, args.matched_ids, replay):
+               args.cuts, args.baseline_only, args.format_check, args.matched_ids, replay,
+               args.calibration_v2, args.eval_seed, args.model_revision):
             break
