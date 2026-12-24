@@ -18,7 +18,7 @@ Windows are estimates of active work after dependencies clear. The evidence gate
 | S1 | Days 1–2 | DONE | Verified 120 development IDs × 2 methods. Ordered content SHA256 `2bd3e18d445d37b068df8e6f2a735be1197ccc051b5d89acfe55e35ca1711e09`. |
 | P1 | Days 2–3 | PASS 3B | Version 2 Qwen2.5-3B scored 93/100 edit pairs, 193/200 stable and 194/200 missing answers using worked examples. |
 | S2 | Days 2–4 | READY | Compare sequential acquisition and linked binary addresses against linked, BM25 and direct asymmetric fusion at fixed reads and final tokens. |
-| P2 | Days 3–5 | RUNNING | Version 2 reached layer 0 with 86 completed tile interventions. Archive the sweep and compare its curves before checkpoint export. |
+| P2 | Days 3–5 | RUNNING | Version 2 completed the first two layers at 86 tile interventions each. Archive the sweep and compare its curves before checkpoint export. |
 | J1 | Days 5–7 | WAIT S2,P2 | Cross frozen readers and retrievers. Select one candidate and primary endpoint on development. |
 | J2 | Week 2 | WAIT J1 | Replicate on 7–8B and independently test SQL. Freeze baselines, precision, runtime and held-out cohort. |
 | F1 | Week 3+ | WAIT J2 | Run sealed evaluation once, report paired uncertainty, release recipes, example failures and measured frontier. |
