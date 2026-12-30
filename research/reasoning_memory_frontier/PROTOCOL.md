@@ -1,6 +1,6 @@
 # Reasoning under replaceable memory
 
-**Status:** Proposed study. No new pruning or model-quality results are claimed. All thresholds and sizes below are experiment targets.
+**Status:** Original protocol for the replaceable-memory study. Thresholds and sizes below are experiment targets. The [project objective and current snapshot](README.md#objective) track the public-benchmark pruning work, verified results, and when to revisit retrieval.
 
 ## Research question
 
