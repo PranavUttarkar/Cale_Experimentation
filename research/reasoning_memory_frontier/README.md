@@ -8,7 +8,7 @@ Release small open-weight models that improve the measured accuracy–resource P
 
 Retrieval and replaceable memory are a later extension for evidence-dependent niches. Compare readers with identical evidence and account for the whole system, including the index and retrieval latency. The [original protocol](PROTOCOL.md) specifies the memory experiments.
 
-## Current snapshot · 2026-12-29 (US Central)
+## Current snapshot · 2026-12-30 (US Central)
 
 | Experiment | Verified result | What it tells us |
 |---|---|---|
@@ -18,7 +18,18 @@ Retrieval and replaceable memory are a later extension for evidence-dependent ni
 | GSM8K supplied-step recovery, matched 4.88B cuts | Both cuts completed all 48 prompts across 24 non-overlapping pairs. Recovery and activation-only each scored **0/24 paired recoveries** and **0/24 clean final answers**. An EOS-independent rescore of the same completions gave the same scores. | All 96 completions hit 768 tokens and none supplied a final answer. Exact short-period tails covered 43/48 activation-only and 47/48 recovery completions. The other six visibly repeated text or arithmetic. The cap stopped the loops and dropping the EOS requirement recovered zero answers. [Saved outputs](https://www.kaggle.com/code/pranavtamu/qwen3-5-gsm8k-recovery-follow-up/output?scriptVersionId=390248891) |
 | Synthetic SGF retrieval and competing evidence | The 416M activation cut matched the 494M parent on linked retrieval (12/12) and scored 3/12 vs the parent's 0/12 with competing evidence. The 2.477B scale-up matched the 3.086B parent on linked retrieval (12/12), as did random pruning. Competing evidence scored 0/12 for activation and 1/12 each for the parent and random cut. | Physical compression preserved performance on this linked retrieval task. The competing-evidence gain did not replicate at 3B. [0.5B retrieval](combined.json) · [0.5B competing evidence](conflict.json) · [3B replay](https://www.kaggle.com/code/pranavuttarkar/kaggle-sgf-original-3b?scriptVersionId=387677219) |
 
-**Next experiment.** The failed 9B cuts retained 768 of 12,288 channels in each MLP. Use [Qwen2.5-Math-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-Math-7B-Instruct) to test a less aggressive width cut at the same total size class. The [experiment source](qwen25_math_reconstruction.py) keeps every attention block and layer, selects the largest uniform MLP width under 4.99B total parameters, and compares activation slicing with the same slice plus closed-form down-projection reconstruction. The reconstruction uses GSM8K training activations and applies a layer's repair only when it improves residual error on held-out calibration windows. The saved screen compares both cuts, their intact parent, and native Qwen3.5-4B on the same 64 question-only GSM8K test items. It reports final-answer accuracy with and without EOS, caps, and repetition. The [Kaggle draft](https://www.kaggle.com/code/pranavtamu/qwen2-5-math-7b-to-sub-5b-reconstruction/edit) is ready. Kaggle rejected Save & Run All because the account's GPU quota was exhausted, so no version is running. A public-benchmark frontier improvement remains unverified.
+### Qwen2.5-Math-7B to 4.98B on question-only GSM8K
+
+All four arms finished the same 64 GSM8K test items with greedy decoding and a 768-token cap. Both physical cuts retained every layer and attention block and kept 10,176 of 18,944 MLP channels per layer (53.7%). Ridge reconstruction fit a correction to the down projection from GSM8K training activations. It passed the held-out calibration-window residual-error check in all 28 layers. [Saved Kaggle run](https://www.kaggle.com/code/pranavacc3/qwen2-5-math-7b-to-sub-5b-reconstruction?scriptVersionId=390661253) · [Experiment source](qwen25_math_reconstruction.py)
+
+| Model | Parameters | Correct | Capped | Periodic tails |
+|---|---:|---:|---:|---:|
+| Intact Qwen2.5-Math-7B-Instruct | 7,615,616,512 | 61/64 (95.31%) | 0 | 0 |
+| Native Qwen3.5-4B | 4,539,265,536 | 60/64 (93.75%) | 2 | 0 |
+| Activation-only cut | 4,975,957,504 | 57/64 (89.06%) | 1 | 0 |
+| Activation cut with ridge repair | 4,975,957,504 | 56/64 (87.50%) | 1 | 1 |
+
+Requiring EOS gave the same correct counts. The less aggressive cut preserved most of the parent's accuracy and largely avoided the pervasive looping seen in the 4.88B cuts from Qwen3.5-9B. The change of parent and pruning ratio were bundled in this comparison. Ridge repair improved the local calibration metric but scored one question below its matched control and four below native 4B. Both cuts used more parameters than native 4B, so this screen found no accuracy–size frontier improvement.
 
 ## Run history and original study queue
 
