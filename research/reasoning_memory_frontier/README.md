@@ -1,12 +1,37 @@
-# Core + Memory · experiment tracker
+# Small open models on public benchmarks
 
 **Start here on resume.** Work in the Cale fork on `codex/reasoning-memory-frontier`, inside `research/reasoning_memory_frontier`. Read the current snapshot and [the scientific protocol](PROTOCOL.md). Run `python check.py` before changing anything. Use saved Kaggle runs for new experiments. Update the snapshot and evidence links after each run. Push only to remote `fork`. The remote `origin` belongs to ParkingSoman.
 
 ## Objective
 
-Release small open-weight models that improve the measured accuracy–resource Pareto frontier on existing public benchmarks, one niche at a time. Start with math under 5B parameters. Identify the strongest verified open-weight baseline in that size class and a larger parent with stronger performance under the same evaluation. Physically prune the parent and test whether the resulting checkpoint beats the small baseline within the size class. Report held-out accuracy and weight bytes at matched precision, plus peak memory and latency on common hardware. Include a same-size pruning control and a quantized parent when comparing deployment cost. Publish the checkpoint, recipe, and evaluation setup when a frontier improvement is verified.
+Start with a task a small open model can already do, such as solving math word problems or tracing a Python function. Find a larger open model that does that task better. Then physically remove weights from the larger model and see how much of its lead survives below 5B parameters. The larger model before pruning is the **parent**. An existing small checkpoint is the **native baseline**.
+
+The goal is to release a model that earns its place on the accuracy–cost frontier. It should get more answers right at comparable cost, or keep accuracy while using fewer resources. Measure accuracy, weight bytes, peak memory, and latency at matched settings. Compare against the best verified small baseline, ordinary same-size pruning, and a quantized copy of the parent. The math experiments have yet to establish a frontier improvement.
 
 Retrieval and replaceable memory are a later extension for evidence-dependent niches. Compare readers with identical evidence and account for the whole system, including the index and retrieval latency. The [original protocol](PROTOCOL.md) specifies the memory experiments.
+
+## What the code scores mean
+
+Imagine the function `f(x) = x + 2`. **Output prediction** gives the model `f(3)` and asks what comes out. The answer is `5`. **Input prediction** gives the model the result `5` and asks for an input that makes the function return it. The answer is `3`. CRUXEval asks these two kinds of questions about real Python snippets. [Benchmark and public leaderboard](https://crux-eval.github.io/leaderboard.html)
+
+We gave each intact model the same 128 functions and counted how many answers passed the same grader. One model “beat” another when it got more of those questions right. These are the completed arms at the checkpoint below. [Saved Kaggle logs](https://www.kaggle.com/code/pranavacc3/cruxeval-open-model-parent-screen?scriptVersionId=390756391)
+
+| Intact model | Input correct | Output correct |
+|---|---:|---:|
+| Qwen2.5-Coder-3B-Instruct | 61/128 | 65/128 |
+| Qwen3.5-4B | **81/128** | **91/128** |
+| Qwen2.5-Coder-7B-Instruct | 74/128 | 78/128 |
+| Qwen2.5-Coder-14B-Instruct | Pending | Pending |
+
+The 4B checkpoint got **7 more input answers and 13 more output answers** right than the 7B candidate. That matters because the 7B was a prospective parent. Even if a smaller cut preserved the 7B's exact score, it would still trail the existing 4B on this screen. To beat 4B with that parent, pruning would have to improve the 7B's accuracy while removing weights. A parent that starts ahead gives us some accuracy we can afford to lose during compression. This was an intact-model screen, with one grader worker error reported in each completed model/task arm. It gives us a reason to look for a stronger parent before spending GPU time on this cut.
+
+## How we choose a parent
+
+1. **Search public leaderboards across sizes first.** Look broadly below 5B for the strongest native checkpoint, then compare it with open-weight models in roughly the 6–10B, 12–16B, and 20–32B ranges. Record total stored parameters, the checkpoint, and its score on the exact task. The best parent has a meaningful accuracy lead and a size we can plausibly compress. [Public GSM8K comparison](https://eval.cards/evals/swissai-apertus-evals/gsm8k) · [Public CRUXEval scores by Qwen checkpoint](https://arxiv.org/html/2409.12186)
+2. **Rerun only the finalists when the public results leave the decision open.** If the public scores already compare the relevant checkpoints on the same items with the same prompt, decoding budget, and grader, use that evidence to narrow the field. A small matched rerun can resolve a close result, a missing baseline, or a difference in protocols. For example, the public CRUXEval leaderboard uses sampled outputs, while our pilot uses greedy decoding and accepts literal answers. The pilot also tests Qwen3.5-4B on the same items as the Coder models. [Leaderboard methodology](https://crux-eval.github.io/leaderboard.html#notes)
+3. **Prune only after finding a useful lead.** Compare an activation-only cut with a cut selected by how removing channels changes completed answers on development tasks. If the new cut keeps an advantage at the intended size, freeze it and test on the full benchmark with a held-out analysis. Report paired differences and measured serving cost before making a frontier claim.
+
+The saved CRUXEval run is still evaluating the 14B parent. The new GSM8K screen compares two small baselines against two larger candidates and is waiting for a saved GPU slot. Choose the parent and niche after resolving those comparisons. [CRUXEval saved run](https://www.kaggle.com/code/pranavacc3/cruxeval-open-model-parent-screen?scriptVersionId=390756391) · [GSM8K draft](https://www.kaggle.com/code/pranavacc3/gsm8k-open-model-parent-screen/edit)
 
 ## Current snapshot · 2026-12-30 (US Central)
 
@@ -30,6 +55,8 @@ All four arms finished the same 64 GSM8K test items with greedy decoding and a 7
 | Activation cut with ridge repair | 4,975,957,504 | 56/64 (87.50%) | 1 | 1 |
 
 Requiring EOS gave the same correct counts. The less aggressive cut preserved most of the parent's accuracy and largely avoided the pervasive looping seen in the 4.88B cuts from Qwen3.5-9B. The change of parent and pruning ratio were bundled in this comparison. Ridge repair improved the local calibration metric but scored one question below its matched control and four below native 4B. Both cuts used more parameters than native 4B, so this screen found no accuracy–size frontier improvement.
+
+In a second, non-overlapping 64-question screen, both Qwen2.5-Math cuts were physically smaller than native 4B (4,532,803,072 vs. 4,539,265,536 parameters). Staged pruning scored 50/64, activation-only 52/64, the intact parent 59/64, and native 4B 60/64. The staged cut missed the gate for running all 1,319 questions. [Saved staged pruning run](https://www.kaggle.com/code/pranavacc3/qwen2-5-math-staged-pruning-below-native-4b?scriptVersionId=390738248)
 
 ## Run history and original study queue
 
